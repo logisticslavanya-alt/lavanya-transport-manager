@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transport Business Manager</title>
+<style>
+:root{--navy:#102650;--blue:#1769d2;--ink:#16243a;--muted:#69788e;--line:#e3eaf4;--bg:#f2f5ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Arial,sans-serif}
+.appbar{height:68px;background:linear-gradient(110deg,#10264e,#173d77);color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px;position:sticky;top:0;z-index:30;box-shadow:0 5px 20px #10265030}
+.hamburger,.bellbtn{border:0;background:transparent;color:#fff;font-size:23px;cursor:pointer;padding:8px}.brandmark{font-size:17px;font-weight:800;display:flex;align-items:center;gap:9px}.bellbtn{margin-left:auto}
+.layout{display:flex;min-height:calc(100vh - 68px);max-width:1700px;margin:auto}
+nav{width:255px;flex:none;background:#142c5a;padding:14px 11px;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto;z-index:31}
+.navbrand{color:white;font-weight:800;font-size:16px;padding:13px 12px 20px;border-bottom:1px solid #ffffff25;margin-bottom:8px}.navbrand small{display:block;color:#a9c2e8;font-size:11px;font-weight:500}
+nav button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#eaf1ff;text-align:left;padding:12px;margin:4px 0;border-radius:10px;font-size:13px;font-weight:650;cursor:pointer}nav button span{font-size:18px;width:23px}nav button b{margin-left:auto;font-size:20px;color:#a9c5ed}nav button.active,nav button:hover{background:linear-gradient(100deg,#dcecff,#b9d9ff);color:#164b91}
+main{padding:25px 30px;width:100%;min-width:0;max-width:1400px;margin:0 auto}.title{font-size:30px;margin:4px 0 20px;font-weight:800}
+.welcome{background:linear-gradient(110deg,#0d2a59,#2463a8);color:#fff;padding:25px 27px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;box-shadow:0 10px 24px #123a7020}.welcome h1{font-size:28px;margin:2px 0 4px}.welcome p{margin:0;color:#d8e8ff}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#9fc9ff}.welcomeicon{font-size:55px}
+.sectionbar{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 12px}.sectionbar h2,.quicktitle{font-size:18px;margin:0;font-weight:800}.sectionbar span{background:#fff;border:1px solid var(--line);padding:7px 11px;border-radius:20px;font-size:12px;color:#46546a}
+.card{background:#fff;border:1px solid #e7edf6;border-radius:18px;padding:20px;margin:0 0 17px;box-shadow:0 6px 22px #142b520b}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dashcard{color:#fff;border:0;border-radius:16px;padding:17px;min-height:145px;background:linear-gradient(135deg,#1476d4,#124ca5);box-shadow:0 7px 17px #2463ad25;cursor:pointer}.dashcard:nth-child(4n+2){background:linear-gradient(135deg,#14a66a,#08784c)}.dashcard:nth-child(4n+3){background:linear-gradient(135deg,#df4281,#ad235e)}.dashcard:nth-child(4n){background:linear-gradient(135deg,#8b45dc,#5d2aa8)}.dashcard.wide{grid-column:1/-1}.dashcard h3{font-size:14px;margin:8px 0}.dashcard .value{font-size:25px;font-weight:850;margin:7px 0}.dashcard small{color:#ffffffdc}.cardicon{font-size:22px}
+.quicktitle{margin:22px 0 11px}.quickactions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.quickactions button{border:1px solid #e1eaf6;border-radius:13px;background:#fff;padding:14px 6px;color:#1b4f8d;display:flex;flex-direction:column;gap:7px;align-items:center;font-size:22px;cursor:pointer}.quickactions b{font-size:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px 14px}label{display:block;font-size:13px;font-weight:650;color:#526176;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#17243a;font:15px Arial;min-height:44px}input:focus,select:focus{outline:0;border-color:#4380e9;box-shadow:0 0 0 3px #2563eb18}textarea{min-height:70px}
+.btn{border:0;border-radius:10px;background:linear-gradient(100deg,#2563eb,#174db7);color:#fff;padding:11px 16px;font-weight:750;margin:11px 7px 3px 0;cursor:pointer}.btn.secondary{background:#64748b}.btn.green{background:#15834b}.btn.red{background:#c62828}.btn.small{padding:7px 10px;font-size:12px;margin:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.tabs button{border:1px solid #e1e8f5;border-radius:10px;background:#e9efff;color:#263b62;padding:11px 17px;font-size:14px;font-weight:700;cursor:pointer}.tabs button.active{background:#1769d2;color:white}
+.tile{border:1px solid #e3eaf7;border-radius:14px;padding:18px;text-align:left;font-size:16px;font-weight:700;min-height:85px;background:#edf3ff;color:#2456a6;cursor:pointer}.tile:nth-child(3n+2){background:#e8fbf1;color:#187448}.tile:nth-child(3n){background:#fff1e5;color:#a34d17}
+.tablewrap{overflow:auto;border:1px solid #e6ebf3;border-radius:11px}table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}th,td{padding:11px;border-bottom:1px solid #e9edf4;text-align:left;vertical-align:top}th{background:#edf3ff;color:#253b63;font-weight:750}.muted{color:#64748b;font-size:13px}.moneybox{border:1px solid #d5e1f4;background:#fbfcff;border-radius:15px;padding:18px;min-height:140px}.moneybox h3{font-size:15px;color:#536176;margin:0 0 17px}.moneybox .value{font-size:26px;font-weight:800;color:#172b58;margin:12px 0}.linkbtn{border:0;background:none;color:#2563eb;font-size:15px;font-weight:700;padding:4px 0;cursor:pointer}.summary{border:1px solid #dce5f2;background:#fbfcff;border-radius:14px;padding:17px;margin-top:14px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.notice{padding:12px;border-radius:11px;background:#fff4d6;border:1px solid #f7df9b;margin-bottom:12px}.add-card{padding:14px 17px}.add-card>button{margin:0}[hidden]{display:none!important}.navshade{display:none}
+@media(max-width:850px){.appbar{height:62px;padding:0 12px}.brandmark{font-size:15px}.layout{display:block}nav{position:fixed;top:62px;left:0;height:calc(100vh - 62px);width:275px;transform:translateX(-105%);transition:transform .22s;box-shadow:10px 0 28px #061b3c35}nav.open{transform:translateX(0)}.navshade.show{display:block;position:fixed;inset:62px 0 0;background:#07152b70;z-index:29}main{padding:16px 13px}.title{font-size:25px}.welcome{padding:20px}.welcome h1{font-size:24px}.welcomeicon{font-size:42px}.quickactions{gap:7px}.quickactions button{padding:12px 3px}.card{padding:16px}}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dashcard{padding:13px;min-height:125px}.dashcard .value{font-size:21px}.dashcard h3{font-size:12px}.quickactions b{font-size:10px}.fields{grid-template-columns:1fr}}
+</style></head><body>
+<header class="appbar"><button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button><div class="brandmark">🚚 <span>Transport Business Manager</span></div><button class="bellbtn" onclick="go('Reports')" aria-label="Alerts">🔔</button></header><div class="layout"><nav id="nav"></nav><main id="main"></main></div><div id="navShade" class="navshade" onclick="toggleMenu(false)"></div>
+<script>
+const KEY='transportBusinessManagerV1';
+const menu=['Dashboard','Vehicle Management','Driver Management','Parties Management','Trip Management','Maintenance','Tyre & Diesel Management','Office Expenses','Reports','Documents','Backup & Restore'];
+const ico=['🏠','🚛','👨‍✈️','👥','🛣️','🔧','⛽','🏢','📈','📄','☁️'];
+const empty=()=>({Vehicles:[],Drivers:[],Parties:[],Trips:[],Maintenance:[],Diesel:[],Tyres:[],EMI:[],EMIPlans:[],OfficeExpenses:[],TripPayments:[],customOfficeCategories:[],customTripExpenseTypes:[],customServiceTypes:[],staff:[]});
+let db=empty(),page='Dashboard',selectedTrip=null,tripTabName='Party',selectedVehicle=null,vehicleTabName='Overview';
+try{let old=JSON.parse(localStorage.getItem(KEY)||'{}');db={...empty(),...old};}catch(e){}
+Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cash(v){return '₹'+(Number(v)||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function f(label,name,type='text',req=false){return `<div><label>${label}${req?' *':''}</label><input name="${name}" type="${type}" ${req?'required':''}></div>`}
+function sel(label,name,values,req=false){return `<div><label>${label}${req?' *':''}</label><select name="${name}" ${req?'required':''}><option value="">Select ${label}</option>${values.map(v=>`<option>${esc(v)}</option>`).join('')}</select></div>`}
+let formCounter=0;
+function form(title,kind,fields,button='Save'){const id='addForm'+(++formCounter);return `<section class="card add-card"><button type="button" class="btn" onclick="toggleAddForm('${id}')">＋ ${title}</button><div id="${id}" hidden><form data-kind="${kind}"><div class="fields">${fields}</div><button class="btn">${button}</button></form></div></section>`}
+function toggleAddForm(id){const el=document.getElementById(id);if(el)el.hidden=!el.hidden}
+function table(rows,cols,kind){if(!rows.length)return '<p class="muted">No records yet.</p>';return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')}<td>${kind==='Trips'?`<button class="btn small" onclick="openTrip('${esc(r.id)}')">Open</button>`:''}${kind==='Vehicles'?`<button class="btn small" onclick="openVehicle('${encodeURIComponent(r.number)}')">View Details</button>`:''}${kind==='Tyres'?`<button class="btn small" onclick="viewTyre('${esc(r.id)}')">View</button><button class="btn secondary small" onclick="editTyre('${esc(r.id)}')">Update / Edit</button>`:''}${kind==='Diesel'?`<button class="btn small" onclick="viewDiesel('${esc(r.id)}')">View</button>`:''}<button class="btn red small" onclick="removeRow('${kind}',${i})">Delete</button></td></tr>`).join('')}</tbody></table></div>`}
+function viewTyre(id){
+ const t=db.Tyres.find(x=>x.id===id);if(!t)return;
+ const run=Number(t.removedKM||0)>Number(t.originalFittedKM??t.km??0)?Number(t.removedKM)-Number(t.originalFittedKM??t.km??0):0;
+ const totalCost=Number(t.amount||0)+Number(t.retreadCost||0);
+ const events=(t.history||[]).map(h=>`<tr><td>${esc(h.date||'')}</td><td>${esc(h.action||'')}</td><td>${esc(h.vehicle||'')}</td><td>${esc(h.km??'')}</td><td>${cash(h.cost||0)}</td><td>${esc(h.note||'')}</td></tr>`).join('');
+ const host=document.getElementById('tyreDetail');if(!host)return;
+ host.innerHTML=`<section class="card"><h2>Tyre Details — ${esc(t.position||'')}</h2><p><b>Current Vehicle:</b> ${esc(t.vehicle||'')}</p><p><b>Brand:</b> ${esc(t.brand||'')}</p><p><b>Purchase / Fitted Date:</b> ${esc(t.date||'')}</p><p><b>Purchase Cost:</b> ₹${cash(t.amount||0)}</p><p><b>Current Fitted KM:</b> ${esc(t.km||0)}</p><p><b>Removed KM:</b> ${t.removedKM?esc(t.removedKM):'Not removed'}</p><p><b>Run KM:</b> ${run||'Not closed yet'}</p><p><b>Total Tyre + Retread Cost:</b> ₹${cash(totalCost)}</p><p><b>Cost per KM:</b> ${run?'₹'+cash(totalCost/run):'Available after removal'}</p><p><b>Status:</b> ${esc(t.status||'In Use')}</p><h3>Tyre Movement / Retread History</h3>${events?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Action</th><th>Vehicle</th><th>KM</th><th>Cost</th><th>Note</th></tr></thead><tbody>${events}</tbody></table></div>`:'<p class="muted">No movement or retread history recorded yet.</p>'}<button class="btn secondary" onclick="editTyre('${esc(t.id)}')">Update / Edit Tyre</button></section>`;
+}
+function editTyre(id){
+ const t=db.Tyres.find(x=>x.id===id);if(!t)return;
+ const host=document.getElementById('tyreDetail');if(!host)return;
+ const vehicles=db.Vehicles.map(v=>v.number).filter(Boolean);
+ host.innerHTML=`<section class="card"><h2>Update Tyre — ${esc(t.position||'')}</h2><form id="tyreUpdateForm"><label>Action / Status</label><select name="action" required><option value="">Select action</option><option>Remove from vehicle</option><option>Retread</option><option>Transfer to another vehicle</option><option>Fit again on same vehicle</option><option>Damaged</option><option>Store</option></select><label>Action Date</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required><label>Current vehicle odometer KM (at removal / action)</label><input name="km" type="number" min="${Number(t.km||0)}" value="${Number(t.km||0)}" required><div id="tyreTransferFields" style="display:none"><label>Transfer / Fit To Vehicle</label><select name="toVehicle"><option value="">Select vehicle</option>${vehicles.map(v=>`<option>${esc(v)}</option>`).join('')}</select><label>New vehicle fitted KM</label><input name="newFitKM" type="number" min="0"></div><div id="tyreRetreadFields" style="display:none"><label>Retread Cost (₹)</label><input name="retreadCost" type="number" min="0" value="0"></div><label>Remarks</label><textarea name="note"></textarea><button class="btn" type="submit">Save Tyre Update</button></form></section>`;
+ const form=document.getElementById('tyreUpdateForm'),act=form.elements.action;
+ act.onchange=()=>{document.getElementById('tyreTransferFields').style.display=['Transfer to another vehicle','Fit again on same vehicle'].includes(act.value)?'block':'none';document.getElementById('tyreRetreadFields').style.display=act.value==='Retread'?'block':'none';};
+ form.onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(form).entries()),km=Number(x.km);if(!Number.isFinite(km)||km<Number(t.km||0)){alert('Enter valid odometer KM.');return}
+ t.history=t.history||[];const addHistory=(action,vehicle,k,cost,note)=>t.history.push({date:x.date,action,vehicle,km:k,cost:Number(cost||0),note:x.note||note||''});
+ if(x.action==='Remove from vehicle'||x.action==='Damaged'||x.action==='Store'){
+  addHistory(x.action,t.vehicle,km,0,x.note);t.removedKM=km;t.status=x.action==='Remove from vehicle'?'Removed':x.action==='Damaged'?'Damaged':'Stored';
+ }else if(x.action==='Retread'){
+  const cost=Number(x.retreadCost||0);if(cost<0){alert('Enter valid retread cost.');return}addHistory('Retread',t.vehicle,km,cost,x.note);t.retreadCost=Number(t.retreadCost||0)+cost;t.status='Retread';t.km=km;t.originalFittedKM=km;t.removedKM=0;
+ }else{
+  const dest=x.action==='Fit again on same vehicle'?t.vehicle:x.toVehicle;
+  if(!dest){alert('Select the vehicle to fit this tyre.');return}
+  if(x.action==='Transfer to another vehicle'&&dest===t.vehicle){alert('Select a different vehicle for transfer.');return}
+  const newKM=Number(x.newFitKM);if(!Number.isFinite(newKM)||newKM<0){alert('Enter the destination vehicle odometer KM.');return}
+  addHistory(x.action+' from '+t.vehicle+' to '+dest,t.vehicle,km,0,x.note);
+  t.vehicle=dest;t.km=newKM;t.originalFittedKM=newKM;t.removedKM=0;t.status='In Use';t.date=x.date;
+ }
+ const base=Number(t.originalFittedKM??t.km??0);const end=Number(t.removedKM||0);t.runKM=end>base?end-base:0;t.costPerKM=t.runKM?(Number(t.amount||0)+Number(t.retreadCost||0))/t.runKM:0;
+ save();render(page);setTimeout(()=>viewTyre(id),0);
+ };
+}
+function viewDiesel(id){
+ const d=db.Diesel.find(x=>x.id===id);if(!d)return;
+ const month=(d.date||'').slice(0,7),rows=db.Diesel.filter(x=>x.vehicle===d.vehicle&&(x.date||'').slice(0,7)===month).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||Number(a.km||0)-Number(b.km||0));
+ const litres=rows.reduce((z,x)=>z+Number(x.litres||0),0),amount=rows.reduce((z,x)=>z+Number(x.total||0),0);
+ const readings=rows.map(x=>Number(x.km||0)).filter(x=>x>0),distance=readings.length>1?Math.max(...readings)-Math.min(...readings):0;
+ const mileage=distance>0&&litres>0?distance/litres:0,costPerKM=distance>0?amount/distance:0;
+ const host=document.getElementById('dieselDetail');if(!host)return;
+ host.innerHTML=`<section class="card"><h2>Diesel Summary — ${esc(d.vehicle||'')}</h2><p><b>Month:</b> ${esc(month||'')}</p><div class="grid"><div class="moneybox"><h3>Total Diesel</h3><div class="value">${cash(litres)} L</div></div><div class="moneybox"><h3>Total Cost</h3><div class="value">${cash(amount)}</div></div><div class="moneybox"><h3>Odometer Distance</h3><div class="value">${distance?cash(distance)+' KM':'Need 2 KM readings'}</div></div><div class="moneybox"><h3>Average Rate</h3><div class="value">${cash(litres?amount/litres:0)}/L</div></div><div class="moneybox"><h3>Estimated Mileage</h3><div class="value">${mileage?mileage.toFixed(2)+' KM/L':'Not enough readings'}</div></div><div class="moneybox"><h3>Diesel Cost / KM</h3><div class="value">${costPerKM?cash(costPerKM)+'/KM':'Not enough readings'}</div></div></div><p class="muted">Calculation uses the difference between the highest and lowest odometer readings recorded for this vehicle in the selected month. For accurate mileage, enter the odometer KM at every fill-up.</p><h3>Entries in this month</h3>${table(rows,[['date','Date'],['location','Pump / Location'],['km','Odometer KM'],['litres','Litres'],['rate','Rate / Litre'],['total','Total Cost']],'NoDelete')}</section>`;
+}
+function removeRow(k,i){if(confirm('Delete this record?')){db[k].splice(i,1);save();render(page)}}
+function nav(){document.getElementById('nav').innerHTML='<div class="navbrand">ABC Transport <small>Business Manager</small></div>'+menu.map((m,i)=>`<button class="${page===m?'active':''}" onclick="go('${m}');toggleMenu(false)"><span>${ico[i]}</span>${m}<b>›</b></button>`).join('')}
+function toggleMenu(force){const n=document.getElementById('nav'),sh=document.getElementById('navShade');const open=typeof force==='boolean'?force:!n.classList.contains('open');n.classList.toggle('open',open);sh.classList.toggle('show',open)}
+function go(m){page=m;selectedTrip=null;selectedVehicle=null;render(m)}
+function dashboard(){let maint=db.Maintenance.filter(x=>x.nextDate&&x.nextDate<=new Date(Date.now()+30*86400000).toISOString().slice(0,10)).length;let pod=db.Trips.filter(x=>(x.podStatus||'Pending')!=='Received').length;let adv=db.Trips.reduce((s,x)=>s+(+x.advance||0),0);let bal=db.Trips.reduce((s,x)=>s+(+x.balance||0),0);let docs=[];db.Vehicles.forEach(v=>['insurance','fitness','permit'].forEach(k=>{if(v[k]&&v[k]<=new Date(Date.now()+30*86400000).toISOString().slice(0,10))docs.push(v[k])}));db.Drivers.forEach(v=>{if(v.expiry&&v.expiry<=new Date(Date.now()+30*86400000).toISOString().slice(0,10))docs.push(v.expiry)});return `<div class="welcome"><div><div class="eyebrow">BUSINESS OVERVIEW</div><h1>Welcome Back!</h1><p>Your transport business at a glance</p></div><div class="welcomeicon">🚛</div></div><div class="sectionbar"><h2>Today's Business Alerts</h2><span>This Month ▾</span></div><div class="grid"><div class="dashcard" onclick="go('Maintenance')"><div class="cardicon">🔧</div><h3>Maintenance Required</h3><div class="value">${maint}</div><small>Vehicles</small></div><div class="dashcard" onclick="go('Trip Management')"><div class="cardicon">📦</div><h3>POD Pending</h3><div class="value">${pod}</div><small>Trips awaiting POD</small></div><div class="dashcard" onclick="go('Trip Management')"><div class="cardicon">👛</div><h3>Advance Pending</h3><div class="value">${cash(adv)}</div><small>Total advance</small></div><div class="dashcard" onclick="go('Trip Management')"><div class="cardicon">₹</div><h3>Balance Pending</h3><div class="value">${cash(bal)}</div><small>Total outstanding</small></div><div class="dashcard wide" onclick="go('Documents')"><div class="cardicon">📄</div><h3>Document Expiry</h3><div class="value">${docs.length} Alerts</div><small>Insurance · FC · Permit · Road Tax · Green Tax · PUC · Driver Licence</small></div></div><h2 class="quicktitle">Quick Actions</h2><div class="quickactions"><button onclick="go('Trip Management');setTimeout(showNewTripForm,0)">➕<b>Add Trip</b></button><button onclick="go('Vehicle Management')">🚛<b>Add Vehicle</b></button><button onclick="go('Tyre & Diesel Management')">⛽<b>Add Fuel</b></button><button onclick="go('Reports')">📊<b>Quick Report</b></button></div>`}
+function vehiclePage(){
+ if(selectedVehicle)return vehicleDetailPage();
+ return `<h1 class="title">Vehicle Management</h1>${form('Add Vehicle','Vehicles',f('Vehicle Number','number','text',true)+sel('Vehicle Type','type',['32 FT MXL CONTAINER','32 FT SXL','Other'])+f('Registration Date','reg','date')+f('Insurance Expiry','insurance','date')+f('Fitness Expiry','fitness','date')+f('Permit Expiry','permit','date')+f('Road Tax Expiry','roadTax','date')+f('Green Tax Expiry','greenTax','date')+f('PUC Expiry','puc','date')+f('Remarks','remarks'))}<section class="card"><h2>Vehicle List — select a vehicle to open its complete records</h2>${table(db.Vehicles,[['number','Vehicle'],['type','Type'],['insurance','Insurance'],['fitness','Fitness'],['permit','Permit']],'Vehicles')}</section>`;
+}
+function emiPlanView(vehicle){
+ const plans=(db.EMIPlans||[]).filter(p=>p.vehicle===vehicle);
+ if(!plans.length)return '<p class="muted">No monthly EMI plan added for this vehicle.</p>';
+ return plans.map(p=>{const months=Math.max(1,Number(p.months)||1),start=(p.startMonth||'').slice(0,7),paid=new Set(p.paidMonths||[]);let rows='';
+ for(let i=0;i<months;i++){const d=new Date(start+'-01T00:00:00');d.setMonth(d.getMonth()+i);const m=d.toISOString().slice(0,7),status=paid.has(m)?'Paid':'Unpaid';rows+=`<tr><td>${m}</td><td>${cash(p.amount)}</td><td>${status}</td><td><button class="btn ${status==='Paid'?'secondary':''}" onclick="toggleEMIMonth('${p.id}','${m}')">${status==='Paid'?'Mark Unpaid':'Mark Paid'}</button></td></tr>`}
+ return `<div class="summary"><h3>${esc(p.lender)} — ${cash(p.amount)} / month</h3><p>Period: ${esc(start)} · ${months} months · ${esc(p.loanRef||'')}</p><div class="tablewrap"><table><thead><tr><th>Month</th><th>EMI</th><th>Status</th><th>Update</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}).join('');
+}
+function toggleEMIMonth(id,month){
+ const p=(db.EMIPlans||[]).find(x=>x.id===id);if(!p)return;p.paidMonths=p.paidMonths||[];
+ const i=p.paidMonths.indexOf(month);if(i>=0){p.paidMonths.splice(i,1);db.EMI=db.EMI.filter(e=>!(e.planId===id&&e.month===month))}
+ else {p.paidMonths.push(month);db.EMI.push({id:'EMIP'+id+month,planId:id,month,date:month+'-01',vehicle:p.vehicle,amount:Number(p.amount)||0,principal:Number(p.principal)||0,interest:Number(p.interest)||0,lender:p.lender,status:'Paid',remarks:'Monthly EMI marked paid'})}
+ save();render('Vehicle Management');
+}
+function vehicleProfitLoss(vehicle){
+ const trips=db.Trips.filter(t=>t.vehicle===vehicle),payments=db.TripPayments.filter(p=>{const t=db.Trips.find(z=>z.id===p.tripId||z.tripNo===p.tripNo);return t&&t.vehicle===vehicle});
+ const diesel=db.Diesel.filter(x=>x.vehicle===vehicle),tyres=db.Tyres.filter(x=>x.vehicle===vehicle||(x.history||[]).some(h=>h.vehicle===vehicle)),maint=db.Maintenance.filter(x=>x.vehicle===vehicle),emis=db.EMI.filter(x=>x.vehicle===vehicle&&x.status!=='Unpaid');
+ const dateOf=x=>x.date||x.month||'',sum=(a,k='amount')=>a.reduce((z,x)=>z+Number(x[k]||0),0);
+ const rangeOptions=['Monthly','Custom Date','Yearly','Overall'];
+ return `<div class="fields"><div><label>Report Period</label><select id="vplPeriod" onchange="updateVehiclePL('${vehicle.replace(/'/g,"\\'")}')">${rangeOptions.map(x=>`<option>${x}</option>`).join('')}</select></div><div id="vplMonthWrap"><label>Month</label><input type="month" id="vplMonth" value="${new Date().toISOString().slice(0,7)}" onchange="updateVehiclePL('${vehicle.replace(/'/g,"\\'")}')"></div><div id="vplYearWrap" hidden><label>Year</label><input type="number" id="vplYear" value="${new Date().getFullYear()}" onchange="updateVehiclePL('${vehicle.replace(/'/g,"\\'")}')"></div><div id="vplCustomWrap" hidden><label>From Date</label><input type="date" id="vplFrom" onchange="updateVehiclePL('${vehicle.replace(/'/g,"\\'")}')"><label>To Date</label><input type="date" id="vplTo" onchange="updateVehiclePL('${vehicle.replace(/'/g,"\\'")}')"></div></div><div id="vplResult"></div>`;
+}
+function updateVehiclePL(vehicle){
+ const period=document.getElementById('vplPeriod')?.value||'Monthly',month=document.getElementById('vplMonth')?.value||new Date().toISOString().slice(0,7),year=document.getElementById('vplYear')?.value||String(new Date().getFullYear()),from=document.getElementById('vplFrom')?.value||'',to=document.getElementById('vplTo')?.value||'';
+ const mw=document.getElementById('vplMonthWrap'),yw=document.getElementById('vplYearWrap'),cw=document.getElementById('vplCustomWrap');if(mw)mw.hidden=period!=='Monthly';if(yw)yw.hidden=period!=='Yearly';if(cw)cw.hidden=period!=='Custom Date';
+ const inRange=d=>{d=String(d||'').slice(0,10);if(!d)return false;if(period==='Overall')return true;if(period==='Monthly')return d.slice(0,7)===month;if(period==='Yearly')return d.slice(0,4)===String(year);return !!from&&!!to&&d>=from&&d<=to};
+ const trips=db.Trips.filter(t=>t.vehicle===vehicle&&inRange(t.date)),tripIds=new Set(trips.map(t=>t.id)),tripNos=new Set(trips.map(t=>t.tripNo)),payments=db.TripPayments.filter(p=>(tripIds.has(p.tripId)||tripNos.has(p.tripNo))&&!['Fuel Expenses','Tyre Expenses'].includes(p.mainCategory||''));
+ const diesel=db.Diesel.filter(x=>x.vehicle===vehicle&&inRange(x.date)),tyres=db.Tyres.filter(x=>x.vehicle===vehicle&&inRange(x.date)),maint=db.Maintenance.filter(x=>x.vehicle===vehicle&&inRange(x.date)&&!String(x.service||'').toLowerCase().includes('tyre')),emis=db.EMI.filter(x=>x.vehicle===vehicle&&x.status!=='Unpaid'&&inRange(x.date||x.month));
+ const sum=(a,k='amount')=>a.reduce((z,x)=>z+Number(x[k]||0),0),freight=trips.reduce((z,t)=>z+tripTotals(t).freight,0),tripExpense=sum(payments),dieselCost=sum(diesel,'total'),tyreCost=sum(tyres),maintenanceCost=sum(maint),emiCost=sum(emis),expenses=tripExpense+dieselCost+tyreCost+maintenanceCost+emiCost;
+ const host=document.getElementById('vplResult');if(!host)return;host.innerHTML=`<div class="grid"><div class="moneybox"><h3>Revenue / Freight</h3><div class="value">${cash(freight)}</div></div><div class="moneybox"><h3>Total Expenses</h3><div class="value">${cash(expenses)}</div></div><div class="moneybox"><h3>Profit / Loss</h3><div class="value">${cash(freight-expenses)}</div></div></div><h3>Every Expense Included</h3>${table([{type:'Trip Expenses',amount:tripExpense},{type:'Diesel',amount:dieselCost},{type:'Tyre',amount:tyreCost},{type:'Maintenance',amount:maintenanceCost},{type:'Paid EMI',amount:emiCost}],[['type','Expense Type'],['amount','Amount']],'NoDelete')}<p class="muted">Period: ${period==='Monthly'?month:period==='Yearly'?year:period==='Custom Date'?from+' to '+to:'From first recorded entry to today'}. Only EMI months marked Paid are included in expenses. Trip revenue is Freight; pending party balance is shown separately in Trip / Party reports.</p>`;
+}
+function vehicleDetailPage(){
+ const v=db.Vehicles.find(x=>x.number===selectedVehicle);if(!v){selectedVehicle=null;return vehiclePage()}
+ const trips=db.Trips.filter(x=>x.vehicle===v.number),maint=db.Maintenance.filter(x=>x.vehicle===v.number),diesel=db.Diesel.filter(x=>x.vehicle===v.number),tyres=db.Tyres.filter(x=>x.vehicle===v.number||(x.history||[]).some(h=>h.vehicle===v.number)),emis=db.EMI.filter(x=>x.vehicle===v.number),payments=db.TripPayments.filter(x=>{const t=db.Trips.find(z=>z.id===x.tripId||z.tripNo===x.tripNo);return t&&t.vehicle===v.number});
+ const month=(new Date()).toISOString().slice(0,7),monthlyTrips=trips.filter(t=>(t.date||'').slice(0,7)===month),monthlyMaint=maint.filter(x=>(x.date||'').slice(0,7)===month),monthlyDiesel=diesel.filter(x=>(x.date||'').slice(0,7)===month),monthlyTyres=tyres.filter(x=>(x.date||'').slice(0,7)===month),monthlyEMI=emis.filter(x=>(x.date||'').slice(0,7)===month);
+ const rev=a=>a.reduce((z,x)=>z+tripTotals(x).freight,0),tripExp=a=>a.reduce((z,t)=>z+db.TripPayments.filter(p=>p.tripId===t.id||p.tripNo===t.tripNo).reduce((n,p)=>n+Number(p.amount||0),0),0);
+ const cost=(a,k='amount')=>a.reduce((z,x)=>z+Number(x[k]||0),0),income=rev(monthlyTrips),expenses=tripExp(monthlyTrips)+cost(monthlyMaint)+cost(monthlyDiesel,'total')+cost(monthlyTyres)+cost(monthlyEMI);
+ let body='';
+ if(vehicleTabName==='Overview')body=`<div class="grid"><div class="moneybox"><h3>Total Trips</h3><div class="value">${trips.length}</div></div><div class="moneybox"><h3>Monthly Trips</h3><div class="value">${monthlyTrips.length}</div></div><div class="moneybox"><h3>Monthly Freight</h3><div class="value">${cash(income)}</div></div><div class="moneybox"><h3>Monthly Expenses</h3><div class="value">${cash(expenses)}</div></div><div class="moneybox"><h3>Monthly Profit / Loss</h3><div class="value">${cash(income-expenses)}</div></div><div class="moneybox"><h3>All-time Pending Trip Balance</h3><div class="value">${cash(trips.reduce((z,t)=>z+tripTotals(t).balance,0))}</div></div></div><h3>Vehicle Documents</h3><p>Insurance: ${esc(v.insurance||'—')} · FC: ${esc(v.fitness||'—')} · Permit: ${esc(v.permit||'—')}</p>`;
+ else if(vehicleTabName==='Trips')body=table(trips,[['tripNo','Trip No'],['date','Date'],['from','From'],['to','To'],['freight','Freight'],['balance','Balance']],'Trips');
+ else if(vehicleTabName==='Maintenance')body=table(maint,[['date','Date'],['service','Service'],['km','KM'],['tyrePosition','Tyre No.'],['amount','Cost'],['nextKm','Next Due KM']],'Maintenance');
+ else if(vehicleTabName==='Tyres')body=table(tyres,[['position','Tyre No.'],['brand','Brand'],['date','Date'],['km','Fitted KM'],['removedKM','Removed KM'],['amount','Cost'],['status','Status']],'NoDelete');
+ else if(vehicleTabName==='Diesel')body=table(diesel,[['date','Date'],['location','Pump'],['km','Odometer KM'],['litres','Litres'],['rate','Rate/L'],['total','Cost']],'NoDelete');
+ else if(vehicleTabName==='EMI')body=`${form('Add Monthly EMI Plan','EMIPlan',f('Bank / Finance Company','lender','text',true)+f('Loan / Account Reference','loanRef')+f('Monthly EMI Amount (₹)','amount','number',true)+f('Start Month','startMonth','month',true)+f('Number of Months','months','number',true)+f('Principal per Month (optional)','principal','number')+f('Interest per Month (optional)','interest','number')+f('Remarks','remarks'))}<section class="card"><h3>EMI Plans & Monthly Payment Status</h3>${emiPlanView(v.number)}</section>${table(emis,[['date','Paid Date'],['amount','Paid EMI'],['principal','Principal'],['interest','Interest'],['lender','Bank / Lender'],['status','Status']],'EMI')}`;
+ else if(vehicleTabName==='Profit & Loss')body=vehicleProfitLoss(v.number) ;
+ return `<div class="row"><button class="btn secondary" onclick="selectedVehicle=null;render('Vehicle Management')">← Vehicle List</button><h1 class="title">${esc(v.number)}</h1></div><p>${esc(v.type||'')}</p><div class="tabs">${['Overview','Trips','Maintenance','Tyres','Diesel','EMI','Profit & Loss'].map(t=>`<button class="${vehicleTabName===t?'active':''}" onclick="vehicleTabName='${t}';render('Vehicle Management')">${t}</button>`).join('')}</div><section class="card">${body}</section>`;
+}
+function openVehicle(n){selectedVehicle=decodeURIComponent(n);vehicleTabName='Overview';render('Vehicle Management')}
+
+function driverPage(){return `<h1 class="title">Driver Management</h1>${form('Add Driver','Drivers',f('Driver Name','name','text',true)+f('Primary Mobile','mobile','tel',true)+f('Alternate Mobile','alternate','tel')+f('Address','address')+f('Date of Joining','joining','date')+f('Licence Number','licence')+f('Licence Expiry','expiry','date')+sel('Assigned Vehicle','vehicle',db.Vehicles.map(x=>x.number)))}<section class="card"><h2>Driver List</h2>${table(db.Drivers,[['name','Name'],['mobile','Mobile'],['alternate','Alternate'],['licence','Licence'],['expiry','Expiry'],['vehicle','Vehicle']],'Drivers')}</section>`}
+function partyPage(){
+ const rows=db.Parties.map(p=>{const ts=db.Trips.filter(t=>t.party===p.name);const z=ts.reduce((a,t)=>{const q=tripTotals(t);a.freight+=q.freight;a.advance+=q.advances;a.addOn+=q.addOn;a.deductible+=q.deductible;a.balance+=q.balance;return a},{freight:0,advance:0,addOn:0,deductible:0,balance:0});return {type:p.type,name:p.name,mobile:p.mobile||'',trips:ts.length,freight:cash(z.freight),advance:cash(z.advance),addOn:cash(z.addOn),deductible:cash(z.deductible),balance:cash(z.balance),rawBalance:z.balance}});
+ const total=rows.reduce((a,r)=>a+(r.rawBalance||0),0);
+ return `<h1 class="title">Parties Management</h1>${form('Add Party','Parties',sel('Party Type','type',['Transporter','Customer','Broker'],true)+f('Party Name','name','text',true)+f('Mobile','mobile','tel')+f('Address','address'))}<section class="card"><h2>Party-wise Financial Summary</h2><div class="grid"><div class="moneybox"><h3>Total Parties</h3><div class="value">${rows.length}</div></div><div class="moneybox"><h3>Total Pending Balance</h3><div class="value">${cash(total)}</div></div></div><div class="tablewrap"><table><thead><tr><th>Party</th><th>Type</th><th>Mobile</th><th>Total Trips</th><th>Pending Trips</th><th>Freight</th><th>Advance</th><th>Outstanding</th><th>View / Download</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td>${esc(r.mobile)}</td><td>${r.trips}</td><td>${db.Trips.filter(t=>t.party===r.name&&tripTotals(t).balance>0).length}</td><td>${r.freight}</td><td>${r.advance}</td><td><b>${r.balance}</b></td><td><button class="btn small" onclick="viewParty('${encodeURIComponent(r.name)}')">View</button><button class="btn secondary small" onclick="downloadPartyReport('${encodeURIComponent(r.name)}')">Download</button></td></tr>`).join('')}</tbody></table></div><div id="partyDetail"></div></section>`
+}
+function partyTripRows(name){return db.Trips.filter(t=>t.party===name).map(t=>{const z=tripTotals(t);return {tripNo:t.tripNo,vehicle:t.vehicle,date:t.date,route:(t.from||'')+' → '+(t.to||''),status:tripStatus(t),freight:z.freight,advance:z.advances,addOn:z.addOn,deductible:z.deductible,balance:z.balance,pod:t.podStatus||'Pending'}})}
+function viewParty(encoded){const name=decodeURIComponent(encoded),p=db.Parties.find(x=>x.name===name);if(!p)return;const rows=partyTripRows(name),pending=rows.filter(x=>x.balance>0),total=rows.reduce((s,x)=>s+x.balance,0),host=document.getElementById('partyDetail');host.innerHTML=`<section class="card"><h2>${esc(name)} — Party Report</h2><p><b>Party Type:</b> ${esc(p.type||'')}</p><p><b>Mobile:</b> ${esc(p.mobile||'—')}</p><div class="grid"><div class="moneybox"><h3>Total Trips</h3><div class="value">${rows.length}</div></div><div class="moneybox"><h3>Pending Trips</h3><div class="value">${pending.length}</div></div><div class="moneybox"><h3>Total Outstanding Balance</h3><div class="value">${cash(total)}</div></div><div class="moneybox"><h3>POD Pending Trips</h3><div class="value">${rows.filter(x=>x.pod!=='Received').length}</div></div></div><h3>Full Trip Details</h3>${table(rows,[['tripNo','Trip No'],['vehicle','Vehicle'],['date','Date'],['route','From → To'],['status','Trip Status'],['freight','Freight'],['advance','Advance'],['addOn','Add-on'],['deductible','Deductible'],['balance','Pending Balance'],['pod','POD']],'NoDelete')}<button class="btn" onclick="downloadPartyReport('${encodeURIComponent(name)}')">Download Party Full Trip Report (CSV)</button><button class="btn secondary" onclick="downloadPartyPending('${encodeURIComponent(name)}')">Download Pending Balance Report (CSV)</button></section>`;}
+function csvDownload(filename,rows){const keys=Object.keys(rows[0]||{Message:'No records'});const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[keys.map(q).join(','),...rows.map(r=>keys.map(k=>q(r[k])).join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadPartyReport(encoded){const name=decodeURIComponent(encoded);csvDownload('Party_Full_Trip_Report.csv',partyTripRows(name))}
+function downloadPartyPending(encoded){const name=decodeURIComponent(encoded);csvDownload('Party_Pending_Balance_Report.csv',partyTripRows(name).filter(x=>x.balance>0))}
+function nextTripNumber(){
+ const nums=db.Trips.map(t=>{const m=String(t.tripNo||'').match(/(\d+)\s*$/);return m?Number(m[1]):0});
+ const n=Math.max(0,...nums)+1;
+ return 'TRP-'+String(n).padStart(4,'0');
+}
+function tripNew(){
+ const partyOptions=db.Parties.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} — ${esc(x.type||'Party')}</option>`).join('');
+ return form('New Trip','Trips',
+ f('Trip Number (Auto Generated)','tripNo','text',true).replace('type="text"','type="text" readonly')+
+ sel('Vehicle Number','vehicle',db.Vehicles.map(x=>x.number),true)+
+ sel('Driver Name','driver',db.Drivers.map(x=>x.name),true)+
+ `<div><label>Party Name / Transporter / Broker *</label><select name="party" required><option value="">Select Party</option>${partyOptions}</select><small class="muted">Party Type is taken automatically from Parties Management.</small></div>`+
+ f('Trip Date','date','date',true)+f('From','from','text',true)+f('To','to','text',true)+
+ f('Source In Date','sourceInDate','date')+f('Source In Time','sourceInTime','time')+
+ f('Source Out Date','sourceOutDate','date')+f('Source Out Time','sourceOutTime','time')+
+ f('Starting KM','km','number')+f('Remarks','remarks')
+ );
+}
+function tripStatus(t){
+ return t.status||'Ongoing';
+}
+function tripExpenseRows(t){
+ return db.TripPayments.filter(x=>x.tripNo===t.tripNo);
+}
+function tripExpenseTotal(t){
+ return tripExpenseRows(t).reduce((s,x)=>s+(Number(x.amount)||0),0);
+}
+function tripPage(){
+ return `<h1 class="title">Trip Management</h1>
+ <div class="tabs"><button class="active" onclick="tripListTab(this)">Trip List</button><button onclick="tripReportsTab(this)">Trip Reports</button></div>
+ <button class="btn" onclick="showNewTripForm()">＋ Add Trip</button>
+ <div id="tripArea">${tripListTable()}</div>`;
+}
+function showNewTripForm(){const a=document.getElementById('tripArea');a.innerHTML=tripNew()+`<button class="btn secondary" onclick="tripListTab(document.querySelector('.tabs button'))">Cancel</button>`;wire();}
+
+function tripListTable(){
+ const rows=db.Trips.map(t=>{const z=tripTotals(t);return {...t,freightView:cash(z.freight),advanceView:cash(z.advances),balanceView:cash(z.balance),statusView:tripStatus(t)}});
+ return `<section class="card"><h2>Trip List</h2>
+ <div class="fields"><div><label>Search Trip / Vehicle / Party</label><input id="tripSearch" placeholder="Search..." oninput="filterTripList()"></div><div><label>Status</label><select id="tripStatusFilter" onchange="filterTripList()"><option value="">All Trips</option><option>Ongoing</option><option>Completed</option><option>Cancelled</option></select></div></div>
+ <div id="tripListRows">${table(rows,[['tripNo','Trip No'],['vehicle','Vehicle'],['date','Date'],['from','From'],['to','To'],['party','Party'],['freightView','Freight'],['advanceView','Advance'],['balanceView','Pending Balance'],['statusView','Status']],'Trips')}</div></section>`;
+}
+function filterTripList(){
+ const q=(document.getElementById('tripSearch')?.value||'').toLowerCase(),st=document.getElementById('tripStatusFilter')?.value||'';
+ const rows=db.Trips.filter(t=>(!st||tripStatus(t)===st)&&[t.tripNo,t.vehicle,t.party,t.from,t.to].some(v=>String(v||'').toLowerCase().includes(q))).map(t=>{const z=tripTotals(t);return {...t,freightView:cash(z.freight),advanceView:cash(z.advances),balanceView:cash(z.balance),statusView:tripStatus(t)}});
+ document.getElementById('tripListRows').innerHTML=table(rows,[['tripNo','Trip No'],['vehicle','Vehicle'],['date','Date'],['from','From'],['to','To'],['party','Party'],['freightView','Freight'],['advanceView','Advance'],['balanceView','Pending Balance'],['statusView','Status']],'Trips');
+}
+function tripListTab(b){activate(b);document.getElementById('tripArea').innerHTML=tripListTable()}
+function activate(b){document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function tripPaymentsTab(b,title){
+ activate(b);
+ const area=document.getElementById('tripArea');
+ const cats=['Driver Expenses','RTO / Police Expenses','Fuel Expenses','Transporter Expenses','Loading / Unloading Charges','Loading / Unloading Mammul','Bill Expenses','Non-Bill Expenses','Toll Charges','Tyre Expenses'];
+ area.innerHTML=form(title,'TripPayments',sel('Trip Number','tripNo',db.Trips.map(x=>x.tripNo),true)+sel('Main Category','mainCategory',cats,true)+'<div><label>Expense Type *</label><select name="category" id="expenseType" required></select></div><div id="expenseFields" class="fields" style="grid-column:1/-1"></div>');
+ const main=area.querySelector('[name=mainCategory]'),sub=area.querySelector('#expenseType'),box=area.querySelector('#expenseFields');
+ const map={'Driver Expenses':['Driver Advance','Driver Salary'],'RTO / Police Expenses':['RTO Expenses','Police Expenses'],'Fuel Expenses':['Fuel'],'Transporter Expenses':['Commission','Mammul'],'Loading / Unloading Charges':['Loading Charges','Unloading Charges'],'Loading / Unloading Mammul':['Loading Mammul','Unloading Mammul'],'Bill Expenses':['Bill Expenses'],'Non-Bill Expenses':['Non-Bill Expenses'],'Toll Charges':['Toll Charges'],'Tyre Expenses':['Tyre Change','Puncture','Retread']};
+ function fields(){
+  const standard=map[main.value]||[];const custom=(db.customTripExpenseTypes||[]).filter(x=>x.mainCategory===main.value).map(x=>x.name);
+  sub.innerHTML='<option value="">Select Expense Type</option>'+[...standard,...custom].map(v=>`<option>${esc(v)}</option>`).join('');
+  let action=document.getElementById('customExpenseTypeAction');if(!action){sub.insertAdjacentHTML('afterend',`<div id="customExpenseTypeAction"><button type="button" class="btn secondary" style="margin-top:8px" onclick="addCustomTripExpenseTypeFromList()">＋ Add New Expense Type</button><small class="muted" style="display:block;margin-top:5px">Create a permanent type such as Puncture Bill.</small></div>`)}
+  if(main.value==='Fuel Expenses'){
+   box.innerHTML=f('Fuel Pump / Location','fuelLocation','text',true)+f('Litres','litres','number',true)+f('Rate per Litre','rate','number',true)+f('Total Amount (auto)','amount','number',true)+f('Odometer KM','km','number',true)+f('Remarks','remarks');
+   const l=box.querySelector('[name=litres]'),r=box.querySelector('[name=rate]'),a=box.querySelector('[name=amount]');
+   const calc=()=>a.value=((Number(l.value)||0)*(Number(r.value)||0)).toFixed(2);
+   l.oninput=r.oninput=calc;
+  }else if(main.value==='RTO / Police Expenses'){
+   box.innerHTML=f('Description / Reason','description','text',true)+f('Amount','amount','number',true)+f('Remarks','remarks');
+  }else if(main.value==='Tyre Expenses'){box.innerHTML=f('Tyre Number / Position','position','text',true)+f('Brand','brand')+f('Changed / Fitted KM','km','number',true)+f('Next Replacement KM','nextKm','number')+f('Description','description')+f('Amount','amount','number',true)+f('Remarks','remarks')}else{box.innerHTML=f('Description','description','text',true)+f('Amount','amount','number',true)+f('Remarks','remarks')}
+ }
+ main.onchange=fields;fields();
+ const frm=area.querySelector('form[data-kind="TripPayments"]');
+ frm.onsubmit=e=>{
+  e.preventDefault();const x=Object.fromEntries(new FormData(frm).entries());
+  if(!x.category){alert('Select Expense Type.');return}
+  x.amount=Number(x.amount)||0;
+  if(x.mainCategory==='Fuel Expenses'){
+   x.amount=(Number(x.litres)||0)*(Number(x.rate)||0);
+   if(!x.fuelLocation||Number(x.litres)<=0||Number(x.rate)<=0||x.km===''){alert('Enter pump/location, litres, rate and KM.');return}
+   const trip=db.Trips.find(t=>t.tripNo===x.tripNo);
+   db.Diesel.push({vehicle:trip?trip.vehicle:'',tripNo:x.tripNo,date:trip?trip.date:'',location:x.fuelLocation,litres:Number(x.litres),rate:Number(x.rate),total:x.amount,km:Number(x.km),remarks:x.remarks||''});
+  }
+  if(x.mainCategory==='Tyre Expenses'){
+   const trip=db.Trips.find(t=>t.tripNo===x.tripNo);
+   db.Tyres.push({vehicle:trip?trip.vehicle:'',tripNo:x.tripNo,position:x.position||x.category,brand:x.brand||'',date:trip?trip.date:'',amount:x.amount,km:Number(x.km)||0,nextKm:Number(x.nextKm)||0,status:'In Use',remarks:x.description||x.remarks||'',source:'Trip Management'});
+  }
+  if(x.amount<=0){alert('Enter a valid amount.');return}
+  db.TripPayments.push(x);save();alert('Expense saved and linked records updated.');render('Trip Management');
+ };
+}
+function addCustomTripExpenseTypeFromList(){
+ const main=document.querySelector('#tripArea select[name=mainCategory]'),sub=document.getElementById('expenseType');if(!main||!sub)return;
+ const name=prompt('Enter a new expense type (example: Puncture Bill):');if(!name||!name.trim())return;
+ const clean=name.trim();db.customTripExpenseTypes=db.customTripExpenseTypes||[];
+ if(!db.customTripExpenseTypes.some(x=>x.mainCategory===main.value&&x.name.toLowerCase()===clean.toLowerCase()))db.customTripExpenseTypes.push({mainCategory:main.value,name:clean});
+ save();const selected=main.value;tripPaymentsTab(document.querySelector('#tripArea .tabs button.active')||{classList:{add(){}}},'Trip Expenses');
+}
+function tripReportsTab(b){
+ activate(b);
+ const trips=db.Trips;
+ const totalFreight=trips.reduce((s,t)=>s+tripTotals(t).freight,0);
+ const totalAdvance=trips.reduce((s,t)=>s+tripTotals(t).advances,0);
+ const pending=trips.reduce((s,t)=>s+tripTotals(t).balance,0);
+ const totalExpenses=db.TripPayments.reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const ongoing=trips.filter(t=>tripStatus(t)==='Ongoing').length;
+ const completed=trips.filter(t=>tripStatus(t)==='Completed').length;
+ const rows=trips.map(t=>{
+  const z=tripTotals(t),ex=tripExpenseRows(t),expense=ex.reduce((s,x)=>s+(Number(x.amount)||0),0);
+  return {...t,freightView:cash(z.freight),advanceView:cash(z.advances),addOnView:cash(z.addOn),deductibleView:cash(z.deductible),balanceView:cash(z.balance),expenseView:cash(expense),profitView:cash(z.freight+z.addOn-z.deductible-expense),statusView:tripStatus(t)};
+ });
+ const categoryTotals={};
+ db.TripPayments.forEach(x=>{const k=x.category||x.mainCategory||'Other';categoryTotals[k]=(categoryTotals[k]||0)+(Number(x.amount)||0)});
+ const catRows=Object.entries(categoryTotals).map(([category,amount])=>({category,amount:cash(amount)}));
+ document.getElementById('tripArea').innerHTML=`<section class="card"><h2>Trip Reports – Business Summary</h2>
+ <div class="grid">
+  <div class="moneybox"><h3>Total Trips</h3><div class="value">${trips.length}</div></div>
+  <div class="moneybox"><h3>Ongoing</h3><div class="value">${ongoing}</div></div>
+  <div class="moneybox"><h3>Completed</h3><div class="value">${completed}</div></div>
+  <div class="moneybox"><h3>Freight</h3><div class="value">${cash(totalFreight)}</div></div>
+  <div class="moneybox"><h3>Advance</h3><div class="value">${cash(totalAdvance)}</div></div>
+  <div class="moneybox"><h3>Pending Balance</h3><div class="value">${cash(pending)}</div></div>
+  <div class="moneybox"><h3>Trip Expenses</h3><div class="value">${cash(totalExpenses)}</div></div>
+  <div class="moneybox"><h3>Estimated Trip Profit</h3><div class="value">${cash(totalFreight-totalExpenses)}</div></div>
+ </div></section>
+ <section class="card"><h2>Trip-wise Report</h2>${table(rows,[['tripNo','Trip No'],['vehicle','Vehicle'],['date','Date'],['from','From'],['to','To'],['party','Party'],['freightView','Freight'],['advanceView','Advance'],['addOnView','Add-on'],['deductibleView','Deductible'],['balanceView','Balance'],['expenseView','Expenses'],['profitView','Profit'],['statusView','Status']],'Trips')}</section>
+ <section class="card"><h2>Expense Category Report</h2>${table(catRows,[['category','Expense Category'],['amount','Total Amount']],'NoDelete')}</section>`;
+}
+function openTrip(id){selectedTrip=db.Trips.find(x=>x.id===id);tripTabName='Party';render('Trip Management')}
+function setTripStatus(status){if(!selectedTrip)return;selectedTrip.status=status;save();render('Trip Management')}
+function tripTotals(t){
+ const freight=(t.freightEntries||[]).reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const advances=(t.advances||[]).reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const addOn=(t.charges||[]).filter(x=>x.kind==='Add-on'||x.direction==='Add-on').reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const deductible=(t.charges||[]).filter(x=>x.kind==='Deductible'||x.direction==='Deductible').reduce((s,x)=>s+(Number(x.amount)||0),0);
+ // Legacy records: keep their previous Add to Bill / Reduce from Bill values visible as adjustments.
+ const legacyAdd=(t.charges||[]).filter(x=>!x.kind&&!['Add-on','Deductible'].includes(x.direction)&&x.direction==='Add to Bill').reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const legacyLess=(t.charges||[]).filter(x=>!x.kind&&!['Add-on','Deductible'].includes(x.direction)&&x.direction==='Reduce from Bill').reduce((s,x)=>s+(Number(x.amount)||0),0);
+ return {freight,advances,addOn:addOn+legacyAdd,deductible:deductible+legacyLess,balance:freight-advances-addOn-deductible-legacyAdd-legacyLess};
+}
+function tripDetail(){
+ const t=selectedTrip;if(!t)return tripPage();const z=tripTotals(t);
+ const tabs=['Party','Profit','Driver','More'];
+ let body='';
+ if(tripTabName==='Party'){
+  body=`<div class="grid party-financial-grid">
+   <div class="moneybox"><h3>Freight</h3><div class="value">${cash(z.freight)}</div><p class="muted">Freight Amount மட்டும்</p><button class="linkbtn" onclick="showAmountForm('freight')">+ Add Freight</button></div>
+   <div class="moneybox"><h3>Transporter Charges</h3><div class="value">${cash(z.addOn+z.deductible)}</div><p class="muted">Charges மட்டும்</p><button class="linkbtn" onclick="showAmountForm('transporter')">+ Add Charges</button></div>
+  </div>
+  <section class="moneybox party-advance"><h3>Advance</h3><div class="value">${cash(z.advances)}</div><button class="linkbtn" onclick="showAmountForm('advance')">+ Add Advance</button></section>
+  <section class="summary party-balance"><h3>Pending Balance</h3><div class="value">${cash(z.balance)}</div><p class="muted">Freight − Advance − Transporter Charges</p></section>
+  <section class="card"><h3>Party Financial History</h3>${table([...(t.freightEntries||[]).map(x=>({...x,kind:'Freight'})),...(t.advances||[]).map(x=>({...x,kind:'Advance'})),...(t.charges||[]).map(x=>({...x,kind:x.kind||x.direction||'Charge',reason:x.reason||''}))],[['kind','Type'],['reason','Reason'],['date','Date'],['amount','Amount'],['note','Note']],'NoDelete')}</section><div id="amountForm"></div>`;
+ }else if(tripTabName==='Profit'){
+  body=profitTab(t);
+ }else if(tripTabName==='Driver'){
+  const d=db.Drivers.find(x=>x.name===t.driver)||{};
+  const driverRows=db.TripPayments.filter(x=>x.tripNo===t.tripNo&&String(x.mainCategory||'').includes('Driver'));
+  body=`<section class="card"><h2>Driver Details</h2><p><b>Driver:</b> ${esc(t.driver)}</p><p><b>Mobile:</b> ${esc(d.mobile||'')}</p><p><b>Vehicle:</b> ${esc(t.vehicle)}</p><h3>Driver Expenses</h3>${table(driverRows,[['category','Expense'],['description','Description'],['amount','Amount'],['remarks','Remarks']],'NoDelete')}<button class="btn" onclick="tripTabName='Profit';render('Trip Management')">Manage Driver Expenses in Profit</button></section>`;
+ }else{
+  body=`<section class="card"><h2>More Details</h2>
+  <h3>Source Details</h3><p><b>Starting KM:</b> ${esc(t.km||'')}</p><p><b>Source In:</b> ${esc(t.sourceInDate||'')} ${esc(t.sourceInTime||'')}</p><p><b>Source Out:</b> ${esc(t.sourceOutDate||'')} ${esc(t.sourceOutTime||'')}</p>
+  <h3>Destination Details</h3>
+  ${t.destinationSaved?`<p><b>Destination In:</b> ${esc(t.destInDate||'')} ${esc(t.destInTime||'')}</p><p><b>Destination Out:</b> ${esc(t.destOutDate||'')} ${esc(t.destOutTime||'')}</p><p><b>Destination End KM:</b> ${esc(t.destEndKM||'')}</p><p><b>Overall KM:</b> ${esc(t.overallKM||0)} · <b>Empty KM:</b> ${esc(t.emptyKM||0)} · <b>Loaded KM:</b> ${esc(t.loadedKM||0)}</p><button class="btn secondary" onclick="editDestinationDetails()">Edit Destination Details</button>`:`<p class="muted">Destination details not saved yet.</p><button class="btn" onclick="editDestinationDetails()">＋ Add Destination Details</button>`}
+  <div id="destinationEditor" style="display:none">
+  <label>Destination In Date</label><input id="destInDate" type="date" value="${esc(t.destInDate||'')}">
+  <label>Destination In Time</label><input id="destInTime" type="time" value="${esc(t.destInTime||'')}">
+  <label>Destination Out Date</label><input id="destOutDate" type="date" value="${esc(t.destOutDate||'')}">
+  <label>Destination Out Time</label><input id="destOutTime" type="time" value="${esc(t.destOutTime||'')}">
+  <label>Destination End KM</label><input id="destEndKM" type="number" min="0" step="0.1" value="${esc(t.destEndKM||'')}" oninput="calculateTripKM()">
+  <label>Overall KM (auto)</label><input id="overallKM" type="number" readonly value="${esc(t.overallKM||'')}">
+  <label>Empty KM</label><input id="emptyKM" type="number" min="0" step="0.1" value="${esc(t.emptyKM||'')}" oninput="calculateTripKM()">
+  <label>Loaded KM (auto)</label><input id="loadedKM" type="number" readonly value="${esc(t.loadedKM||'')}">
+  <button class="btn" onclick="saveDestinationDetails()">Save Destination & KM Details</button>
+  </div>
+  <h3>POD / Courier Tracking</h3>
+  ${t.podSaved?`<p><b>POD Status:</b> ${esc(t.podStatus||'Pending')}</p><p><b>Courier Sent Date:</b> ${esc(t.podSentDate||'—')}</p><p><b>Courier Docket Number:</b> ${esc(t.podDocket||'—')}</p><p><b>Courier Bill Amount:</b> ${cash(t.courierBill||0)}</p><p><b>POD Received Date:</b> ${esc(t.podDate||'—')}</p><button class="btn secondary" onclick="editPodDetails()">Edit POD Details</button>`:`<p class="muted">POD / Courier record not saved yet.</p><button class="btn" onclick="editPodDetails()">＋ Add POD Record</button>`}
+  <div id="podEditor" style="display:none">
+  <label>POD Status</label><select id="podStatus"><option value="Pending" ${(!t.podStatus||t.podStatus==='Pending'||t.podStatus==='Not Sent'||t.podStatus==='Sent')?'selected':''}>Pending</option><option value="Received" ${t.podStatus==='Received'?'selected':''}>Received</option></select>
+  <label>Courier Sent Date</label><input id="podSentDate" type="date" value="${esc(t.podSentDate||'')}" onchange="showCourierDueDate()">
+  <label>Courier Docket Number</label><input id="podDocket" type="text" value="${esc(t.podDocket||'')}">
+  <label>Courier Bill Amount (₹)</label><input id="courierBill" type="number" min="0" step="0.01" value="${esc(t.courierBill||'')}">
+  <p id="courierDueInfo" class="muted">${courierDueText(t)}</p>
+  <label>POD Received Date</label><input id="podDate" type="date" value="${esc(t.podDate||'')}">
+  <button class="btn" onclick="savePod()">Save POD Record</button><button class="btn secondary" onclick="render('Trip Management')">Cancel</button>
+  </div>
+  <label>Remarks</label><textarea id="tripRemarks">${esc(t.remarks||'')}</textarea><button class="btn" onclick="saveTripRemarks()">Save Remarks</button>
+  <p><b>Trip Status:</b> ${esc(tripStatus(t))}</p><button class="btn green" onclick="completeTrip()">Complete Trip</button><button class="btn secondary" onclick="setTripStatus('Ongoing')">Mark Ongoing</button></section>`;
+
+ }
+ return `<div class="row"><h1 class="title">${esc(t.tripNo)} – Trip Details</h1><button class="btn secondary right" onclick="selectedTrip=null;render('Trip Management')">Back to Trips</button></div><div class="card"><b>${esc(t.vehicle)}</b> · ${esc(t.from)} → ${esc(t.to)}<div class="muted">${esc(t.date)} · Driver: ${esc(t.driver)} · Party: ${esc(t.party)} (${esc(t.partyType||'')})</div></div><div class="tabs trip-detail-tabs">${tabs.map(x=>`<button class="${tripTabName===x?'active':''}" onclick="tripTabName='${x}';render('Trip Management')">${x}</button>`).join('')}</div>${body}`;
+}
+function showAmountForm(kind){
+ const host=document.getElementById('amountForm');if(!host)return;
+ const title=kind==='freight'?'Add Freight Amount':kind==='advance'?'Add Advance':'Add Transporter Charges';
+ const chargeType=kind==='transporter'?`<div><label>Charge Type *</label><select id="entryChargeType"><option value="addon">Add-on Charges</option><option value="deductible">Deductible Charges</option></select></div>`:'';
+ host.innerHTML=`<section class="card"><h3>${title}</h3><div class="fields">${chargeType}<div><label>Amount *</label><input id="entryAmount" type="number" min="0.01" step="0.01" required></div><div><label>Note (optional)</label><input id="entryNote" type="text"></div></div><button class="btn" onclick="saveTripAmount('${kind}')">Save</button><button class="btn secondary" onclick="document.getElementById('amountForm').innerHTML=''">Cancel</button></section>`;
+}
+function saveTripAmount(kind){
+ const amount=Number(document.getElementById('entryAmount').value);
+ if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid amount.');return}
+ const entry={amount,note:document.getElementById('entryNote').value,date:new Date().toISOString().slice(0,10)};
+ if(kind==='freight'){selectedTrip.freightEntries=selectedTrip.freightEntries||[];selectedTrip.freightEntries.push(entry)}
+ else if(kind==='advance'){selectedTrip.advances=selectedTrip.advances||[];selectedTrip.advances.push(entry)}
+ else{const chargeKind=kind==='transporter'?(document.getElementById('entryChargeType').value==='addon'?'Add-on':'Deductible'):(kind==='addon'?'Add-on':'Deductible');entry.kind=chargeKind;entry.direction=chargeKind;entry.reason=chargeKind+' Charges';selectedTrip.charges=selectedTrip.charges||[];selectedTrip.charges.push(entry)}
+ save();render('Trip Management');
+}
+function profitTab(t){
+ const entries=db.TripPayments.filter(x=>x.tripNo===t.tripNo);
+ const total=entries.reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const z=tripTotals(t),revenue=z.freight+z.add-z.less;
+ return `<section class="card"><h2>Trip Profit & Loss</h2><div class="grid"><div class="moneybox"><h3>Revenue</h3><div class="value">${cash(revenue)}</div></div><div class="moneybox"><h3>Expenses</h3><div class="value">${cash(total)}</div></div></div><h2>Trip Profit: ${cash(revenue-total)}</h2><button class="btn" onclick="showTripExpenseForm()">+ Add Trip Expense</button>${table(entries,[['mainCategory','Main Category'],['category','Expense Type'],['description','Description'],['amount','Amount'],['litres','Litres'],['rate','Rate / Litre'],['km','KM']],'TripPayments')}</section><div id="tripExpenseForm"></div>`;
+}
+function showTripExpenseForm(){
+ const host=document.getElementById('tripExpenseForm');if(!host)return;
+ host.innerHTML=`<section class="card"><h3>Add Trip Expense</h3><div class="fields"><div><label>Main Category</label><select id="teMain"><option>Driver Expenses</option><option>RTO / Police Expenses</option><option>Fuel Expenses</option><option>Transporter Expenses</option><option>Loading / Unloading Charges</option><option>Loading / Unloading Mammul</option><option>Bill Expenses</option><option>Non-Bill Expenses</option><option>Toll Charges</option><option>Tyre Expenses</option></select></div><div><label>Expense Type</label><select id="teType"></select></div><div id="teFields" style="grid-column:1/-1"></div></div><button class="btn" onclick="saveTripExpenseFromDetail()">Save Expense</button><button class="btn secondary" onclick="document.getElementById('tripExpenseForm').innerHTML=''">Cancel</button></section>`;
+ document.getElementById('teMain').onchange=refreshTripExpenseFields;refreshTripExpenseFields();
+}
+function addCustomTripExpenseType(){
+ const main=document.getElementById('teMain'),sub=document.getElementById('teType');
+ if(!main||!sub)return;
+ const name=prompt('Enter a new expense type (example: Puncture Bill):');
+ if(!name||!name.trim())return;
+ const clean=name.trim();
+ db.customTripExpenseTypes=db.customTripExpenseTypes||[];
+ const exists=db.customTripExpenseTypes.some(x=>x.mainCategory===main.value&&x.name.toLowerCase()===clean.toLowerCase());
+ if(!exists)db.customTripExpenseTypes.push({mainCategory:main.value,name:clean});
+ save();refreshTripExpenseFields();sub.value=clean;
+}
+function refreshTripExpenseFields(){
+ const main=document.getElementById('teMain'),sub=document.getElementById('teType'),box=document.getElementById('teFields');
+ const map={'Driver Expenses':['Driver Advance','Driver Salary'],'RTO / Police Expenses':['RTO Expenses','Police Expenses'],'Fuel Expenses':['Fuel'],'Transporter Expenses':['Commission','Mammul'],'Loading / Unloading Charges':['Loading Charges','Unloading Charges'],'Loading / Unloading Mammul':['Loading Mammul','Unloading Mammul'],'Bill Expenses':['Bill Expenses'],'Non-Bill Expenses':['Non-Bill Expenses'],'Toll Charges':['Toll Charges'],'Tyre Expenses':['Tyre Change']};
+ const standard=map[main.value]||[];
+ const custom=(db.customTripExpenseTypes||[]).filter(x=>x.mainCategory===main.value).map(x=>x.name);
+ sub.innerHTML=[...standard,...custom].map(v=>`<option>${esc(v)}</option>`).join('');
+ document.getElementById('customExpenseTypeAction')?.remove();
+ sub.insertAdjacentHTML('afterend',`<div id="customExpenseTypeAction"><button type="button" class="btn secondary" style="margin-top:8px" onclick="addCustomTripExpenseType()">＋ Add New Expense Type</button><small class="muted" style="display:block;margin-top:5px">Example: Puncture Bill, Parking, Washing Charges</small></div>`);
+ const basic=f('Description','description')+f('Amount','amount','number',true);
+ if(main.value==='Fuel Expenses'){
+  box.innerHTML=f('Fuel Pump / Location','fuelLocation','text',true)+f('Litres','litres','number',true)+f('Rate per Litre','rate','number',true)+f('Total Amount (auto)','amount','number',true)+f('Odometer KM','km','number',true);
+  const l=box.querySelector('[name=litres]'),r=box.querySelector('[name=rate]'),a=box.querySelector('[name=amount]');const calc=()=>a.value=((Number(l.value)||0)*(Number(r.value)||0)).toFixed(2);l.oninput=r.oninput=calc;
+ }else if(main.value==='Tyre Expenses'){
+  box.innerHTML=f('Tyre Number / Position','position','text',true)+f('Brand','brand')+f('Tyre Change / Fitted KM','km','number',true)+f('Amount','amount','number',true)+f('Next Replacement KM','nextKm','number')+f('Remarks','remarks');
+ }else if(main.value==='RTO / Police Expenses'){
+  box.innerHTML=f('Description / Reason','description','text',true)+f('Amount','amount','number',true)+f('Remarks','remarks');
+ }else{box.innerHTML=basic+f('Remarks','remarks')}
+}
+function saveTripExpenseFromDetail(){
+ const main=document.getElementById('teMain').value,category=document.getElementById('teType').value,t=selectedTrip;
+ const get=n=>document.querySelector('#teFields [name="'+n+'"]')?.value||'';
+ const x={tripNo:t.tripNo,vehicle:t.vehicle,date:t.date,mainCategory:main,category,description:get('description'),amount:Number(get('amount'))||0,remarks:get('remarks')};
+ if(main==='Fuel Expenses'){
+  x.fuelLocation=get('fuelLocation');x.litres=Number(get('litres'))||0;x.rate=Number(get('rate'))||0;x.km=Number(get('km'));x.amount=x.litres*x.rate;
+  if(!x.fuelLocation||x.litres<=0||x.rate<=0||get('km')===''){alert('Enter pump/location, litres, rate and KM.');return}
+  db.Diesel.push({vehicle:t.vehicle,tripNo:t.tripNo,date:t.date,location:x.fuelLocation,litres:x.litres,rate:x.rate,total:x.amount,km:x.km,remarks:x.description});
+ }else if(main==='Tyre Expenses'){
+  x.position=get('position');x.brand=get('brand');x.km=Number(get('km'));x.nextKm=Number(get('nextKm'))||0;
+  if(!x.position||get('km')===''){alert('Enter tyre position and fitted KM.');return}
+  db.Tyres.push({vehicle:t.vehicle,tripNo:t.tripNo,position:x.position,brand:x.brand,date:t.date,amount:x.amount,km:x.km,nextKm:x.nextKm,status:'In Use',remarks:x.remarks||x.description,source:'Trip Management'});
+ }
+ if(x.amount<=0){alert('Enter a valid amount.');return}
+ db.TripPayments.push(x);save();alert(main==='Fuel Expenses'?'Fuel saved to Diesel History and Trip Expenses.':main==='Tyre Expenses'?'Tyre saved to Tyre Management and Trip Expenses.':'Trip expense saved.');render('Trip Management');
+}
+function addTripExpense(){let cat=prompt('Expense category');if(!cat)return;let amount=prompt('Amount');if(amount===null||!Number.isFinite(+amount)||+amount<0)return;db.TripPayments.push({tripNo:selectedTrip.tripNo,category:cat,amount:+amount,date:new Date().toISOString().slice(0,10)});save();render('Trip Management')}
+function courierDueText(t){
+ if(!t.podSentDate)return 'Enter courier sent date. Follow-up due date will be calculated automatically after 10 days.';
+ const d=new Date(t.podSentDate+'T00:00:00');d.setDate(d.getDate()+10);
+ const due=d.toLocaleDateString('en-IN');
+ const late=t.podStatus!=='Received'&&new Date().setHours(0,0,0,0)>d.getTime();
+ return 'Courier follow-up due: '+due+(late?' — OVERDUE (10 days passed)':' — 10-day follow-up');
+}
+function showCourierDueDate(){const t={podSentDate:document.getElementById('podSentDate').value,podStatus:document.getElementById('podStatus').value};const e=document.getElementById('courierDueInfo');if(e)e.textContent=courierDueText(t)}
+function editDestinationDetails(){const e=document.getElementById("destinationEditor");if(e)e.style.display="block";calculateTripKM()}
+function calculateTripKM(){
+ const start=Number(selectedTrip?.km||0),end=Number(document.getElementById('destEndKM')?.value||0),empty=Number(document.getElementById('emptyKM')?.value||0);
+ const overall=end>0&&start>0?end-start:0;
+ const o=document.getElementById('overallKM'),l=document.getElementById('loadedKM');
+ if(o)o.value=overall>=0?overall:'';
+ if(l)l.value=overall>=0&&empty<=overall?overall-empty:'';
+}
+function saveDestinationDetails(){
+ if(!selectedTrip)return;
+ const live=db.Trips.find(x=>x.id===selectedTrip.id);if(!live){alert('Trip record not found. Please reopen the trip from Trip List.');return}selectedTrip=live;
+ const end=Number(document.getElementById('destEndKM').value||0),start=Number(selectedTrip.km||0),empty=Number(document.getElementById('emptyKM').value||0);
+ if(end&&start&&end<start){alert('Destination End KM cannot be less than Starting KM.');return}
+ const overall=end&&start?end-start:0;
+ if(empty>overall){alert('Empty KM cannot be greater than Overall KM.');return}
+ selectedTrip.destInDate=document.getElementById('destInDate').value;
+ selectedTrip.destInTime=document.getElementById('destInTime').value;
+ selectedTrip.destOutDate=document.getElementById('destOutDate').value;
+ selectedTrip.destOutTime=document.getElementById('destOutTime').value;
+ selectedTrip.destEndKM=end||'';
+ selectedTrip.overallKM=overall||0;selectedTrip.emptyKM=empty;selectedTrip.loadedKM=Math.max(0,overall-empty);selectedTrip.destinationSaved=true;
+ save();alert('Destination and KM details saved.');render('Trip Management')
+}
+function editPodDetails(){const e=document.getElementById("podEditor");if(e)e.style.display="block"}
+function savePod(){
+ if(!selectedTrip)return;
+ selectedTrip.podStatus=document.getElementById('podStatus').value;
+ selectedTrip.podSentDate=document.getElementById('podSentDate').value;
+ selectedTrip.podDate=document.getElementById('podDate').value;
+ selectedTrip.podDocket=document.getElementById('podDocket').value.trim();
+ selectedTrip.courierBill=Number(document.getElementById('courierBill').value)||0;
+ if(selectedTrip.podSentDate&&!selectedTrip.podDocket){alert('Enter Courier Docket Number.');return}
+ if(selectedTrip.podStatus==='Received'&&!selectedTrip.podDate){alert('Enter POD Received Date.');return}
+ selectedTrip.podSaved=true;save();alert('POD record saved successfully.');render('Trip Management')
+}
+function completeTrip(){
+ if(!selectedTrip)return;
+ const live=db.Trips.find(x=>x.id===selectedTrip.id);if(!live){alert('Trip record not found. Reopen it from Trip List.');return}selectedTrip=live;
+ if(!selectedTrip.destOutDate||!selectedTrip.destEndKM){alert('First save Destination Out Date and Destination End KM using Save Destination & KM Details.');tripTabName='More';render('Trip Management');return}
+ if(Number(selectedTrip.destEndKM)<Number(selectedTrip.km||0)){alert('Destination End KM cannot be less than Starting KM.');return}
+ selectedTrip.status='Completed';selectedTrip.completedAt=new Date().toISOString();save();alert('Trip completed successfully. Status is now Completed. You can still open and edit this trip from Trip List.');tripTabName='More';render('Trip Management')
+}
+function saveTripRemarks(){selectedTrip.remarks=document.getElementById('tripRemarks').value;save();alert('Remarks saved')}
+function maintenancePage(){
+ const due=db.Maintenance.filter(x=>(x.nextKm&&Number(x.nextKm)>0)||(x.nextDate)).filter(x=>(x.nextDate&&x.nextDate<=new Date(Date.now()+30*86400000).toISOString().slice(0,10))||(x.nextKm&&db.Vehicles.some(v=>v.number===x.vehicle&&Number(v.currentKM||0)>=Number(x.nextKm)-1000)));
+ const services=['Engine Oil Change','Oil Filter','Air Filter','Clutch Work','Brake Work','Tyre Change','General Service','Engine Work','Electrical Work','Other',...db.customServiceTypes];
+ const dueRows=due.map(x=>({vehicle:x.vehicle,service:x.service,nextKm:x.nextKm||'-',nextDate:x.nextDate||'-',amount:x.amount||0}));
+ return `<h1 class="title">Maintenance</h1>
+ <section class="card"><h2>Vehicle Maintenance Alerts</h2>${dueRows.length?table(dueRows,[['vehicle','Vehicle'],['service','Maintenance Needed'],['nextKm','Due KM'],['nextDate','Due Date'],['amount','Last Cost']],'NoDelete'):'<p class="muted">No maintenance due within the current reminder rules.</p>'}</section>
+ ${form('Add Maintenance','Maintenance',sel('Vehicle Number','vehicle',db.Vehicles.map(x=>x.number),true)+sel('Service Details','service',services,true)+f('Service Date','date','date',true)+f('Current KM','km','number',true)+f('Workshop / Garage','workshop')+f('Amount','amount','number',true)+f('Next Due KM','nextKm','number')+f('Next Due Date','nextDate','date')+f('Tyre Number / Position (required for Tyre Change)','tyrePosition')+f('Tyre Brand (if Tyre Change)','tyreBrand')+f('Remarks','remarks'))}
+ ${form('Add New Maintenance Type','ServiceCategory',f('New Service / Repair Type','serviceType','text',true),'Add Permanently')}
+ <section class="card"><h2>Maintenance History</h2>${table(db.Maintenance,[['vehicle','Vehicle'],['service','Service'],['date','Date'],['km','Current KM'],['workshop','Workshop'],['amount','Amount'],['nextKm','Next Due KM'],['nextDate','Next Due Date'],['tyrePosition','Tyre Number']],'Maintenance')}</section>`;
+}
+function tyrePage(){
+ const tyres=db.Tyres.map(t=>{let end=Number(t.removedKM||t.currentKM||0),run=end>Number(t.km||0)?end-Number(t.km||0):0,cost=Number(t.amount||0);return {...t,runKM:run,costPerKM:run?cash(cost/run):'—'}});
+ return `<h1 class="title">Tyre & Diesel Management</h1>${form('Diesel Entry','Diesel',sel('Vehicle Number','vehicle',db.Vehicles.map(x=>x.number),true)+f('Date','date','date',true)+f('Fuel Pump / Location','location','text',true)+f('Litres','litres','number',true)+f('Rate per Litre','rate','number',true)+f('Odometer KM','km','number',true)+sel('Payment Mode','mode',['Cash','UPI','Card','Bank Transfer'])+f('Remarks','remarks'))}<section class="card"><h2>Diesel Records</h2>${table(db.Diesel,[['vehicle','Vehicle'],['date','Date'],['location','Pump'],['km','Odometer KM'],['litres','Litres'],['rate','Rate/Litre'],['total','Total']],'Diesel')}<div id="dieselDetail"></div></section>
+ ${form('Tyre Record / Replacement','Tyres',sel('Vehicle Number','vehicle',db.Vehicles.map(x=>x.number),true)+f('Tyre Number / Position','position','text',true)+f('Brand','brand')+f('Purchase / Change Date','date','date',true)+f('Tyre Cost (₹)','amount','number',true)+f('Fitted / Changed KM','km','number',true)+sel('Current Status','status',['In Use','Removed','Retread','Damaged','Stored'])+f('Removed KM (when tyre is removed)','removedKM','number')+f('Next Replacement KM','nextKm','number'))}
+ <section class="card"><h2>Tyre Life & Cost Report</h2><p class="muted">When a tyre is removed, enter its Removed KM using Edit. Run KM = Removed KM − Fitted KM. Cost per KM = Tyre Cost ÷ Run KM.</p>${table(tyres,[['vehicle','Vehicle'],['position','Tyre Number'],['brand','Brand'],['date','Date'],['amount','Tyre Cost'],['km','Fitted KM'],['removedKM','Removed KM'],['runKM','Total Run KM'],['costPerKM','Cost / KM'],['status','Status'],['nextKm','Next Replacement KM'],['source','Entry Source']],'Tyres')}<div id="tyreDetail"></div></section>`;
+}
+function officePage(){let cats=['Rent','Electricity','Staff Salary',...db.customOfficeCategories];return `<h1 class="title">Office Expenses</h1>${form('Add Office Expense','OfficeExpenses',f('Date','date','date',true)+sel('Category','category',cats,true)+f('Staff Name (if salary)','staff')+f('Description','description')+f('Amount','amount','number',true)+sel('Payment Mode','mode',['Cash','UPI','Bank Transfer','Cheque'])+f('Remarks','remarks'))}${form('Add Permanent Expense Category','Category',f('Category Name','category','text',true),'Add Category')}<section class="card"><h2>Office Expense List</h2>${table(db.OfficeExpenses,[['date','Date'],['category','Category'],['staff','Staff'],['description','Description'],['amount','Amount'],['mode','Mode']],'OfficeExpenses')}</section>`}
+function reportsPage(){return `<h1 class="title">Reports</h1><div class="grid">${['Monthly Reports','Vehicle Reports','Profit & Loss','Diesel Reports','Tyre Reports','Party Advance & Balance Report','Overall Business Report'].map(x=>`<button class="tile" onclick="showReport('${x}')">${x}</button>`).join('')}</div><div id="reportResult"></div>`}
+function showReport(x){
+ if(x==='Party Advance & Balance Report'){document.getElementById('reportResult').innerHTML=partyFinancialReport();return}
+ if(x==='Monthly Reports'){const m=new Date().toISOString().slice(0,7);document.getElementById('reportResult').innerHTML=`<section class="card"><h2>Monthly Business Report</h2><label>Select Month</label><input type="month" id="reportMonth" value="${m}" onchange="renderMonthlyReport()"><div id="monthlyReportBody"></div></section>`;renderMonthlyReport();return}
+ let h='';
+ if(x==='Diesel Reports')h=table(db.Diesel,[['vehicle','Vehicle'],['date','Date'],['location','Pump'],['litres','Litres'],['rate','Rate/Litre'],['km','Odometer KM'],['total','Total']],'Diesel');
+ else if(x==='Tyre Reports')h=table(db.Tyres,[['vehicle','Vehicle'],['tripNo','Trip No'],['position','Tyre Number / Position'],['brand','Brand'],['date','Date'],['amount','Amount'],['km','Changed / Fitted KM'],['removedKM','Removed KM'],['nextKm','Next Replacement KM']],'Tyres');
+ else if(x==='Vehicle Reports')h=db.Vehicles.map(v=>`<section class="summary"><h3>${esc(v.number)}</h3><button class="btn" onclick="go('Vehicle Management');openVehicle('${encodeURIComponent(v.number)}')">Open Vehicle Profit / Loss & Full Records</button><button class="btn secondary" onclick="downloadVehicleReport('${encodeURIComponent(v.number)}')">Download Vehicle Report</button></section>`).join('');
+ else if(x==='Profit & Loss'||x==='Overall Business Report'){const freight=db.Trips.reduce((z,t)=>z+tripTotals(t).freight,0),tripExpenses=db.TripPayments.reduce((z,p)=>z+Number(p.amount||0),0),diesel=db.Diesel.reduce((z,p)=>z+Number(p.total||0),0),tyres=db.Tyres.reduce((z,p)=>z+Number(p.amount||0),0),maint=db.Maintenance.reduce((z,p)=>z+Number(p.amount||0),0),office=db.OfficeExpenses.reduce((z,p)=>z+Number(p.amount||0),0),emi=db.EMI.reduce((z,p)=>z+Number(p.amount||0),0),expenses=tripExpenses+diesel+tyres+maint+office+emi;h=`<div class="grid">${[['Freight Revenue',freight],['Trip Expenses',tripExpenses],['Diesel',diesel],['Tyres',tyres],['Maintenance',maint],['Office Expenses',office],['EMI Cash Outflow',emi],['Total Recorded Expenses',expenses],['Estimated Profit / Loss',freight-expenses]].map(([k,v])=>`<div class="moneybox"><h3>${k}</h3><div class="value">${cash(v)}</div></div>`).join('')}</div><p class="muted">This is a recorded-cash overview, not an audited accounting statement. Make sure each expense is entered only once to avoid double counting.</p>`}
+ document.getElementById('reportResult').innerHTML=`<section class="card"><h2>${x}</h2>${h}</section>`;
+}
+function renderMonthlyReport(){
+ const el=document.getElementById('monthlyReportBody'),m=document.getElementById('reportMonth')?.value;if(!el||!m)return;
+ const trips=db.Trips.filter(t=>(t.date||'').slice(0,7)===m),diesel=db.Diesel.filter(t=>(t.date||'').slice(0,7)===m),tyres=db.Tyres.filter(t=>(t.date||'').slice(0,7)===m),maint=db.Maintenance.filter(t=>(t.date||'').slice(0,7)===m),office=db.OfficeExpenses.filter(t=>(t.date||'').slice(0,7)===m),emi=db.EMI.filter(t=>(t.date||'').slice(0,7)===m),payments=db.TripPayments.filter(t=>(t.date||'').slice(0,7)===m);
+ const freight=trips.reduce((z,t)=>z+tripTotals(t).freight,0),sum=(a,k='amount')=>a.reduce((z,t)=>z+Number(t[k]||0),0);
+ const categories={};payments.forEach(p=>{const c=p.expenseType||p.category||p.mainCategory||'Trip Expense';categories[c]=(categories[c]||0)+Number(p.amount||0)});
+ const items=[...Object.entries(categories).map(([category,amount])=>({category,amount})),{category:'Diesel',amount:sum(diesel,'total')},{category:'Tyre',amount:sum(tyres)},{category:'Maintenance',amount:sum(maint)},{category:'Office Expenses',amount:sum(office)},{category:'EMI',amount:sum(emi)}];
+ const total=items.reduce((z,t)=>z+t.amount,0);
+ el.innerHTML=`<div class="grid"><div class="moneybox"><h3>Trips</h3><div class="value">${trips.length}</div></div><div class="moneybox"><h3>Freight Revenue</h3><div class="value">${cash(freight)}</div></div><div class="moneybox"><h3>Total Expenses</h3><div class="value">${cash(total)}</div></div><div class="moneybox"><h3>Estimated Profit / Loss</h3><div class="value">${cash(freight-total)}</div></div></div><h3>Expense Breakdown</h3>${table(items,[['category','Expense Category'],['amount','Monthly Amount']],'NoDelete')}<h3>Vehicle-wise Monthly Summary</h3>${table(db.Vehicles.map(v=>{const vt=trips.filter(t=>t.vehicle===v.number),vd=diesel.filter(t=>t.vehicle===v.number),vm=maint.filter(t=>t.vehicle===v.number),vty=tyres.filter(t=>t.vehicle===v.number);return {vehicle:v.number,trips:vt.length,freight:cash(vt.reduce((z,t)=>z+tripTotals(t).freight,0)),diesel:cash(sum(vd,'total')),maintenance:cash(sum(vm)),tyres:cash(sum(vty))}}),[['vehicle','Vehicle'],['trips','Trips'],['freight','Freight'],['diesel','Diesel'],['maintenance','Maintenance'],['tyres','Tyres']],'NoDelete')}<button class="btn" onclick="downloadMonthlyReport('${m}')">Download Monthly Report (CSV)</button>`;
+}
+function downloadCSV(filename,rows){const keys=Object.keys(rows[0]||{});const csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadMonthlyReport(m){const rows=[];db.Trips.filter(t=>(t.date||'').startsWith(m)).forEach(t=>rows.push({month:m,type:'Trip Freight',vehicle:t.vehicle,trip:t.tripNo,description:t.party,amount:tripTotals(t).freight,km:t.destEndKM||''}));[['Diesel',db.Diesel,'total'],['Tyre',db.Tyres,'amount'],['Maintenance',db.Maintenance,'amount'],['Office',db.OfficeExpenses,'amount'],['EMI',db.EMI,'amount'],['Trip Expense',db.TripPayments,'amount']].forEach(([type,arr,key])=>arr.filter(t=>(t.date||'').startsWith(m)).forEach(t=>rows.push({month:m,type,vehicle:t.vehicle||'',trip:t.tripNo||'',description:t.expenseType||t.category||t.service||t.location||'',amount:t[key]||0,km:t.km||''})));downloadCSV('Monthly_Report_'+m+'.csv',rows)}
+function downloadVehicleReport(encoded){const n=decodeURIComponent(encoded),v=db.Vehicles.find(x=>x.number===n);if(!v)return;const rows=[];[['Trip',db.Trips.filter(x=>x.vehicle===n),'freight'],['Diesel',db.Diesel.filter(x=>x.vehicle===n),'total'],['Tyre',db.Tyres.filter(x=>x.vehicle===n),'amount'],['Maintenance',db.Maintenance.filter(x=>x.vehicle===n),'amount'],['EMI',db.EMI.filter(x=>x.vehicle===n),'amount']].forEach(([type,arr,key])=>arr.forEach(x=>rows.push({vehicle:n,type,date:x.date||'',reference:x.tripNo||x.position||x.service||'',km:x.km||x.destEndKM||'',amount:Number(x[key]||0)})));downloadCSV('Vehicle_Report_'+n+'.csv',rows)}
+
+function partyFinancialReport(){
+ const rows=db.Parties.map(p=>{
+  const trips=db.Trips.filter(t=>t.party===p.name);
+  const freight=trips.reduce((s,t)=>s+tripTotals(t).freight,0);
+  const advance=trips.reduce((s,t)=>s+tripTotals(t).advances,0);
+  const addOn=trips.reduce((s,t)=>s+tripTotals(t).addOn,0);
+  const deductible=trips.reduce((s,t)=>s+tripTotals(t).deductible,0);
+  const balance=trips.reduce((s,t)=>s+tripTotals(t).balance,0);
+  return {party:p.name,type:p.type,trips:trips.length,freight,advance,addOn,deductible,balance};
+ });
+ return `<section class="card"><h2>Party-wise Advance & Balance Report</h2>${table(rows,[['party','Party Name'],['type','Party Type'],['trips','Trips'],['freight','Freight'],['advance','Advance Received'],['addOn','Add-on Charges'],['deductible','Deductible Charges'],['balance','Pending Balance']],'NoDelete')}</section>`;
+}
+function docsPage(){let rows=[];db.Vehicles.forEach(v=>[['Insurance',v.insurance],['Fitness',v.fitness],['Permit',v.permit],['Road Tax',v.roadTax],['Green Tax',v.greenTax],['PUC',v.puc]].forEach(([k,d])=>{if(d)rows.push({owner:v.number,type:k,date:d})}));db.Drivers.forEach(v=>{if(v.expiry)rows.push({owner:v.name,type:'Licence',date:v.expiry})});return `<h1 class="title">Documents & Expiry</h1><section class="card"><h2>Expiry List</h2>${rows.length?`<div class="tablewrap"><table><tr><th>Vehicle / Driver</th><th>Document</th><th>Expiry Date</th><th>Status</th></tr>${rows.map(r=>{let d=Math.ceil((new Date(r.date)-new Date())/86400000);return `<tr><td>${esc(r.owner)}</td><td>${r.type}</td><td>${r.date}</td><td>${d<0?'Expired':d<=30?'Due in '+d+' days':'Valid'}</td></tr>`}).join('')}</table></div>`:'No expiry dates entered yet.'}</section>`}
+function backupPage(){return `<h1 class="title">Backup & Restore</h1><section class="card"><h2>Backup</h2><button class="btn" onclick="exportBackup()">Export Backup</button><label>Choose JSON Backup</label><input type="file" id="backupFile" accept=".json,application/json"><button class="btn green" onclick="restoreBackup()">Restore</button><p class="muted">Data is currently stored in this browser on this device. Google Drive sync is not connected.</p></section>`}
+function render(m){page=m;nav();let content;if(m==='Dashboard')content=dashboard();else if(m==='Vehicle Management')content=vehiclePage();else if(m==='Driver Management')content=driverPage();else if(m==='Parties Management')content=partyPage();else if(m==='Trip Management')content=selectedTrip?tripDetail():tripPage();else if(m==='Maintenance')content=maintenancePage();else if(m==='Tyre & Diesel Management')content=tyrePage();else if(m==='Office Expenses')content=officePage();else if(m==='Reports')content=reportsPage();else if(m==='Documents')content=docsPage();else content=backupPage();document.getElementById('main').innerHTML=content;wire();if(m==='Vehicle Management'&&selectedVehicle&&vehicleTabName==='Profit & Loss')updateVehiclePL(selectedVehicle)}
+function wire(){document.querySelectorAll('form[data-kind]').forEach(frm=>{if(frm.dataset.kind==='Trips'){let no=frm.querySelector('[name=tripNo]');if(no)no.value=nextTripNumber()}frm.onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(frm).entries()),k=frm.dataset.kind;if(k==='Category'){let c=(x.category||'').trim();if(c&&!db.customOfficeCategories.includes(c))db.customOfficeCategories.push(c)}else if(k==='ServiceCategory'){let c=(x.serviceType||'').trim();if(c&&!db.customServiceTypes.includes(c))db.customServiceTypes.push(c)}else if(k==='Trips'){x.tripNo=nextTripNumber();x.id='T'+Date.now();let p=db.Parties.find(q=>q.name===x.party);x.partyType=p?p.type:'';x.freight=0;x.advance=0;x.balance=0;x.podStatus='Pending';x.freightEntries=[];x.advances=[];x.charges=[];db.Trips.push(x)}else if(k==='EMIPlan'){x.id='EP'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.months=Math.max(1,Number(x.months)||1);x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;x.paidMonths=[];db.EMIPlans=db.EMIPlans||[];db.EMIPlans.push(x)}else if(k==='EMI'){x.id='E'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;db.EMI.push(x)}else if(k==='Diesel'){x.id='D'+Date.now();x.total=(+x.litres||0)*(+x.rate||0);x.km=Number(x.km)||0;db.Diesel.push(x)}else if(k==='Maintenance'){if(String(x.service||'').toLowerCase().includes('tyre')){if(!String(x.tyrePosition||'').trim()){alert('Enter Tyre Number / Position for Tyre Change.');return}const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.tyrePosition&&t.status==='In Use');if(active){active.history=active.history||[];active.history.push({date:x.date,action:'Removed for replacement (Maintenance)',vehicle:x.vehicle,km:Number(x.km)||0,cost:0,note:x.remarks||''});active.status='Removed';active.removedKM=Number(x.km)||0;active.runKM=Math.max(0,active.removedKM-Number(active.originalFittedKM??active.km??0));active.costPerKM=active.runKM?(Number(active.amount||0)+Number(active.retreadCost||0))/active.runKM:0;}db.Tyres.push({id:'TYM'+Date.now(),vehicle:x.vehicle,position:x.tyrePosition,brand:x.tyreBrand||'',date:x.date,amount:Number(x.amount)||0,km:Number(x.km)||0,originalFittedKM:Number(x.km)||0,removedKM:0,nextKm:Number(x.nextKm)||0,status:'In Use',remarks:x.remarks||'',source:'Maintenance',maintenanceLinked:true,history:[]})}db.Maintenance.push(x)}else if(k==='Tyres'){const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.position&&t.status==='In Use');if(active&&x.status==='In Use'){alert('This tyre position already has an In Use record. Edit/remove the old tyre first.');return}x.id='TY'+Date.now();x.source='Tyre Management';x.amount=Number(x.amount)||0;x.km=Number(x.km)||0;x.removedKM=Number(x.removedKM)||0;db.Tyres.push(x)}else db[k].push(x);save();alert(k==='Trips'?'Trip created successfully.':'Saved successfully.');render(page)};});}
+function exportBackup(){let b=new Blob([JSON.stringify({app:'Transport Business Manager',data:db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Transport_Business_Manager_Backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function restoreBackup(){let file=document.getElementById('backupFile').files[0];if(!file){alert('Choose a JSON backup file.');return}if(!file.name.toLowerCase().endsWith('.json')){alert('Invalid file. Choose a JSON backup.');return}let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result),d=o.data||o;if(!Array.isArray(d.Vehicles)||!Array.isArray(d.Trips))throw Error();if(!confirm('Restore backup? Current data will be replaced.'))return;db={...empty(),...d};Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});save();alert('Backup restored.');render('Dashboard')}catch(e){alert('Invalid backup file. No data changed.')}};r.readAsText(file)}
+render('Dashboard');
+</script></body></html>
