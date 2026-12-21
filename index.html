@@ -548,6 +548,10 @@ function partyFinancialReport(){
  });
  return `<section class="card"><h2>Party-wise Advance & Balance Report</h2>${table(rows,[['party','Party Name'],['type','Party Type'],['trips','Trips'],['freight','Freight'],['advance','Advance Received'],['addOn','Add-on Charges'],['deductible','Deductible Charges'],['balance','Pending Balance']],'NoDelete')}</section>`;
 }
+function setDocumentFilter(mode){
+ window.docExpiryMode=mode;
+ render('Documents');
+}
 function docsPage(){
  let rows=[];
  db.Vehicles.forEach((v,i)=>[['Insurance','insurance'],['Fitness','fitness'],['Permit','permit'],['Road Tax','roadTax'],['Green Tax','greenTax'],['PUC','puc']].forEach(([label,key])=>{if(v[key])rows.push({owner:v.number,type:label,date:v[key],kind:'Vehicles',index:i})}));
@@ -556,7 +560,7 @@ function docsPage(){
  const expired=rows.filter(r=>daysLeft(r)<0),soon=rows.filter(r=>daysLeft(r)>=0&&daysLeft(r)<=30),valid=rows.filter(r=>daysLeft(r)>30);
  const mode=window.docExpiryMode||'Expired';
  const shown=mode==='Expired'?expired:mode==='Expiring Soon'?soon:valid;
- const tab=(label,count,cls)=>`<button type="button" class="doc-count ${cls} ${mode===label?'active':''}" onclick="window.docExpiryMode='${label}';render('Documents')" aria-pressed="${mode===label}">${label}<strong>${count}</strong><span style="font-size:12px;font-weight:600">Tap to view</span></button>`;
+ const tab=(label,count,cls)=>`<button type="button" class="doc-count ${cls} ${mode===label?'active':''}" onclick="setDocumentFilter('${label}')" aria-pressed="${mode===label}">${label}<strong>${count}</strong><span style="font-size:12px;font-weight:600">Tap to view</span></button>`;
  return `<h1 class="title">Documents & Expiry</h1><div class="doc-counts">${tab('Expired',expired.length,'expired')}${tab('Expiring Soon',soon.length,'soon')}${tab('Valid',valid.length,'valid')}</div><section class="card"><div class="row"><h2>${mode} Documents</h2><span class="muted right">${shown.length} record(s)</span></div>${shown.length?`<div class="tablewrap"><table><thead><tr><th>Vehicle / Driver</th><th>Document</th><th>Expiry Date</th><th>Status</th><th>Action</th></tr></thead><tbody>${shown.map(r=>`<tr><td>${r.kind==='Vehicles'?`<span class="vehicle-chip">${truckNoHTML(r.owner)}</span>`:`<span class="driver-chip">${esc(r.owner)}</span>`}</td><td>${esc(r.type)}</td><td>${esc(r.date)}</td><td>${documentStatusHTML(r.date)}</td><td><button class="btn secondary small" onclick="editRecord('${r.kind}',${r.index})">Edit</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">No ${mode.toLowerCase()} documents found.</p>`}</section>`;
 }
 function backupPage(){return `<h1 class="title">Backup & Restore</h1><section class="card"><h2>Backup</h2><button class="btn" onclick="exportBackup()">Export Backup</button><label>Choose JSON Backup</label><input type="file" id="backupFile" accept=".json,application/json"><button class="btn green" onclick="restoreBackup()">Restore</button><p class="muted">Data is stored in this browser and can sync to Firebase Cloud after Google Sign In.</p></section>`}
