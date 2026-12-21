@@ -28,28 +28,7 @@ main{padding:25px 30px;width:100%;min-width:0;max-width:1400px;margin:0 auto}.ti
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDlnHjbnwa47U7czQj9difbshVqmZV6D5w",
-  authDomain: "lavanya-transport-manager.firebaseapp.com",
-  projectId: "lavanya-transport-manager",
-  storageBucket: "lavanya-transport-manager.firebasestorage.app",
-  messagingSenderId: "502297128786",
-  appId: "1:502297128786:web:683637310e61f9a3c2148b",
-  measurementId: "G-FLM1WGJZ7S"
-};
-firebase.initializeApp(firebaseConfig);
-const cloudAuth=firebase.auth();
-const cloudDB=firebase.firestore();
-let cloudUser=null,cloudReady=false,cloudSaveTimer=null;
-function cloudMessage(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
-function googleLogin(){if(location.protocol==='file:'){alert('Google Sign In works on the published HTTPS website.');return;}cloudAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert('Google Sign In failed: '+(e.message||e.code)));}
-function googleLogout(){cloudAuth.signOut().catch(e=>alert('Sign Out failed: '+e.message));}
-async function saveCloudData(){if(!cloudUser||!cloudReady)return;try{await cloudDB.collection('transportUsers').doc(cloudUser.uid).set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),email:cloudUser.email||''},{merge:true});cloudMessage('Cloud: Synced');}catch(e){console.error(e);cloudMessage('Cloud: Sync error');alert('Cloud sync failed: '+(e.message||e.code));}}
-function queueCloudSave(){if(!cloudUser||!cloudReady)return;cloudMessage('Cloud: Saving…');clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudData,700);}
-async function syncNow(){if(!cloudUser){alert('Please sign in with Google first.');return;}if(!cloudReady){cloudMessage('Cloud: Loading…');return;}cloudMessage('Cloud: Syncing…');await saveCloudData();}
-cloudAuth.onAuthStateChanged(async user=>{cloudUser=user||null;cloudReady=false;const btn=document.getElementById('cloudLoginBtn');if(!user){if(btn){btn.textContent='Google Sign In';btn.onclick=googleLogin;}cloudMessage('Cloud: Offline');return;}if(btn){btn.textContent='Sign Out';btn.onclick=googleLogout;}cloudMessage('Cloud: Loading…');try{const ref=cloudDB.collection('transportUsers').doc(user.uid);const snap=await ref.get();if(snap.exists&&snap.data()&&snap.data().data){const cloudData=snap.data().data;db={...empty(),...cloudData};Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});localStorage.setItem(KEY,JSON.stringify(db));render(page);}else{await ref.set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),email:user.email||''},{merge:true});}cloudReady=true;cloudMessage('Cloud: Synced');}catch(e){console.error(e);cloudMessage('Cloud: Sync error');alert('Cloud load failed: '+(e.message||e.code));}});
-</script>
+
 <script>
 const KEY='transportBusinessManagerV1';
 const menu=['Dashboard','Vehicle Management','Driver Management','Parties Management','Trip Management','Maintenance','Tyre & Diesel Management','Office Expenses','Reports','Documents','Backup & Restore'];
@@ -544,10 +523,68 @@ function partyFinancialReport(){
  return `<section class="card"><h2>Party-wise Advance & Balance Report</h2>${table(rows,[['party','Party Name'],['type','Party Type'],['trips','Trips'],['freight','Freight'],['advance','Advance Received'],['addOn','Add-on Charges'],['deductible','Deductible Charges'],['balance','Pending Balance']],'NoDelete')}</section>`;
 }
 function docsPage(){let rows=[];db.Vehicles.forEach(v=>[['Insurance',v.insurance],['Fitness',v.fitness],['Permit',v.permit],['Road Tax',v.roadTax],['Green Tax',v.greenTax],['PUC',v.puc]].forEach(([k,d])=>{if(d)rows.push({owner:v.number,type:k,date:d})}));db.Drivers.forEach(v=>{if(v.expiry)rows.push({owner:v.name,type:'Licence',date:v.expiry})});return `<h1 class="title">Documents & Expiry</h1><section class="card"><h2>Expiry List</h2>${rows.length?`<div class="tablewrap"><table><tr><th>Vehicle / Driver</th><th>Document</th><th>Expiry Date</th><th>Status</th></tr>${rows.map(r=>{let d=Math.ceil((new Date(r.date)-new Date())/86400000);return `<tr><td>${esc(r.owner)}</td><td>${r.type}</td><td>${r.date}</td><td>${d<0?'Expired':d<=30?'Due in '+d+' days':'Valid'}</td></tr>`}).join('')}</table></div>`:'No expiry dates entered yet.'}</section>`}
-function backupPage(){return `<h1 class="title">Backup & Restore</h1><section class="card"><h2>Backup</h2><button class="btn" onclick="exportBackup()">Export Backup</button><label>Choose JSON Backup</label><input type="file" id="backupFile" accept=".json,application/json"><button class="btn green" onclick="restoreBackup()">Restore</button><p class="muted">Data is currently stored in this browser on this device. Google Drive sync is not connected.</p></section>`}
+function backupPage(){return `<h1 class="title">Backup & Restore</h1><section class="card"><h2>Backup</h2><button class="btn" onclick="exportBackup()">Export Backup</button><label>Choose JSON Backup</label><input type="file" id="backupFile" accept=".json,application/json"><button class="btn green" onclick="restoreBackup()">Restore</button><p class="muted">Data is stored in this browser and can sync to Firebase Cloud after Google Sign In.</p></section>`}
 function render(m){page=m;nav();let content;if(m==='Dashboard')content=dashboard();else if(m==='Vehicle Management')content=vehiclePage();else if(m==='Driver Management')content=driverPage();else if(m==='Parties Management')content=partyPage();else if(m==='Trip Management')content=selectedTrip?tripDetail():tripPage();else if(m==='Maintenance')content=maintenancePage();else if(m==='Tyre & Diesel Management')content=tyrePage();else if(m==='Office Expenses')content=officePage();else if(m==='Reports')content=reportsPage();else if(m==='Documents')content=docsPage();else content=backupPage();document.getElementById('main').innerHTML=content;wire();if(m==='Vehicle Management'&&selectedVehicle&&vehicleTabName==='Profit & Loss')updateVehiclePL(selectedVehicle)}
 function wire(){document.querySelectorAll('form[data-kind]').forEach(frm=>{if(frm.dataset.kind==='Trips'&&!frm.dataset.editId){let no=frm.querySelector('[name=tripNo]');if(no)no.value=nextTripNumber()}frm.onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(frm).entries()),k=frm.dataset.kind;if(k==='Category'){let c=(x.category||'').trim();if(c&&!db.customOfficeCategories.includes(c))db.customOfficeCategories.push(c)}else if(k==='ServiceCategory'){let c=(x.serviceType||'').trim();if(c&&!db.customServiceTypes.includes(c))db.customServiceTypes.push(c)}else if(k==='Trips'){const editId=frm.dataset.editId;if(editId){const old=db.Trips.find(t=>t.id===editId);if(!old){alert('Trip not found.');return}const p=db.Parties.find(q=>q.name===x.party);Object.assign(old,x,{id:editId,tripNo:old.tripNo,partyType:p?p.type:(old.partyType||'')});editingTripId=null}else{x.tripNo=nextTripNumber();x.id='T'+Date.now();let p=db.Parties.find(q=>q.name===x.party);x.partyType=p?p.type:'';x.freight=0;x.advance=0;x.balance=0;x.podStatus='Pending';x.freightEntries=[];x.advances=[];x.charges=[];db.Trips.push(x)}}else if(k==='EMIPlan'){x.id='EP'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.months=Math.max(1,Number(x.months)||1);x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;x.paidMonths=[];db.EMIPlans=db.EMIPlans||[];db.EMIPlans.push(x)}else if(k==='EMI'){x.id='E'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;db.EMI.push(x)}else if(k==='Diesel'){x.id='D'+Date.now();x.total=(+x.litres||0)*(+x.rate||0);x.km=Number(x.km)||0;db.Diesel.push(x)}else if(k==='Maintenance'){if(String(x.service||'').toLowerCase().includes('tyre')){if(!String(x.tyrePosition||'').trim()){alert('Enter Tyre Number / Position for Tyre Change.');return}const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.tyrePosition&&t.status==='In Use');if(active){active.history=active.history||[];active.history.push({date:x.date,action:'Removed for replacement (Maintenance)',vehicle:x.vehicle,km:Number(x.km)||0,cost:0,note:x.remarks||''});active.status='Removed';active.removedKM=Number(x.km)||0;active.runKM=Math.max(0,active.removedKM-Number(active.originalFittedKM??active.km??0));active.costPerKM=active.runKM?(Number(active.amount||0)+Number(active.retreadCost||0))/active.runKM:0;}db.Tyres.push({id:'TYM'+Date.now(),vehicle:x.vehicle,position:x.tyrePosition,brand:x.tyreBrand||'',date:x.date,amount:Number(x.amount)||0,km:Number(x.km)||0,originalFittedKM:Number(x.km)||0,removedKM:0,nextKm:Number(x.nextKm)||0,status:'In Use',remarks:x.remarks||'',source:'Maintenance',maintenanceLinked:true,history:[]})}db.Maintenance.push(x)}else if(k==='Tyres'){const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.position&&t.status==='In Use');if(active&&x.status==='In Use'){alert('This tyre position already has an In Use record. Edit/remove the old tyre first.');return}x.id='TY'+Date.now();x.source='Tyre Management';x.amount=Number(x.amount)||0;x.km=Number(x.km)||0;x.removedKM=Number(x.removedKM)||0;db.Tyres.push(x)}else db[k].push(x);save();alert(k==='Trips'?(frm.dataset.editId?'Trip updated successfully.':'Trip created successfully.'):'Saved successfully.');render(page)};});}
 function exportBackup(){let b=new Blob([JSON.stringify({app:'Transport Business Manager',data:db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Transport_Business_Manager_Backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function restoreBackup(){let file=document.getElementById('backupFile').files[0];if(!file){alert('Choose a JSON backup file.');return}if(!file.name.toLowerCase().endsWith('.json')){alert('Invalid file. Choose a JSON backup.');return}let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result),d=o.data||o;if(!Array.isArray(d.Vehicles)||!Array.isArray(d.Trips))throw Error();if(!confirm('Restore backup? Current data will be replaced.'))return;db={...empty(),...d};Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});save();alert('Backup restored.');render('Dashboard')}catch(e){alert('Invalid backup file. No data changed.')}};r.readAsText(file)}
 render('Dashboard');
-</script></body></html>
+</script>
+<script>
+// Firebase is initialized after the app data model exists, so auth callbacks can safely load it.
+let cloudAuth=null, cloudDB=null, cloudUser=null, cloudReady=false, cloudSaveTimer=null;
+function cloudMessage(message){const el=document.getElementById('cloudStatus');if(el)el.textContent=message;}
+function setCloudButton(label,handler){const b=document.getElementById('cloudLoginBtn');if(b){b.textContent=label;b.onclick=handler;}}
+async function googleLogin(){
+  if(!window.firebase || !firebase.apps || !firebase.apps.length || !cloudAuth){alert('Firebase is still loading. Please wait a moment and try again.');return;}
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  try{cloudMessage('Cloud: Opening Google…');await cloudAuth.signInWithPopup(provider);}
+  catch(e){
+    console.error('Google sign-in error:',e);
+    if(e.code==='auth/popup-blocked' || e.code==='auth/popup-closed-by-user' || e.code==='auth/cancelled-popup-request'){
+      try{await cloudAuth.signInWithRedirect(provider);return;}catch(re){console.error(re);e=re;}
+    }
+    cloudMessage('Cloud: Sign-in failed');
+    alert('Google Sign In failed: '+(e.message||e.code||'Unknown error')+'\nPlease allow pop-ups for this website and try again.');
+  }
+}
+function googleLogout(){if(cloudAuth)cloudAuth.signOut().catch(e=>alert('Sign Out failed: '+e.message));}
+async function saveCloudData(){
+  if(!cloudUser||!cloudReady||!cloudDB)return;
+  try{await cloudDB.collection('transportUsers').doc(cloudUser.uid).set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),email:cloudUser.email||''},{merge:true});cloudMessage('Cloud: Synced');}
+  catch(e){console.error('Cloud save error:',e);cloudMessage('Cloud: Sync error');alert('Cloud sync failed: '+(e.message||e.code));}
+}
+function queueCloudSave(){if(!cloudUser||!cloudReady)return;cloudMessage('Cloud: Saving…');clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudData,700);}
+async function syncNow(){if(!cloudUser){alert('Please sign in with Google first.');return;}if(!cloudReady){alert('Cloud data is still loading. Please wait.');return;}cloudMessage('Cloud: Syncing…');await saveCloudData();}
+function initFirebaseCloud(){
+  const loginBtn=document.getElementById('cloudLoginBtn');
+  if(!window.firebase){cloudMessage('Cloud: Firebase unavailable');if(loginBtn)loginBtn.onclick=()=>alert('Firebase could not load. Check your internet connection and refresh the page.');return;}
+  try{
+    const config={apiKey:'AIzaSyDlnHjbnwa47U7czQj9difbshVqmZV6D5w',authDomain:'lavanya-transport-manager.firebaseapp.com',projectId:'lavanya-transport-manager',storageBucket:'lavanya-transport-manager.firebasestorage.app',messagingSenderId:'502297128786',appId:'1:502297128786:web:683637310e61f9a3c2148b',measurementId:'G-FLM1WGJZ7S'};
+    if(!firebase.apps.length)firebase.initializeApp(config);
+    cloudAuth=firebase.auth();cloudDB=firebase.firestore();
+    if(loginBtn)loginBtn.onclick=googleLogin;
+    cloudAuth.getRedirectResult().catch(e=>{console.error('Redirect sign-in result:',e);cloudMessage('Cloud: Sign-in error');});
+    cloudAuth.onAuthStateChanged(async user=>{
+      cloudUser=user||null;cloudReady=false;
+      if(!user){setCloudButton('Google Login',googleLogin);cloudMessage('Cloud: Offline');return;}
+      setCloudButton('Sign Out',googleLogout);cloudMessage('Cloud: Loading…');
+      try{
+        const ref=cloudDB.collection('transportUsers').doc(user.uid),snap=await ref.get();
+        if(snap.exists&&snap.data()&&snap.data().data){
+          const cloudData=snap.data().data;db={...empty(),...cloudData};
+          Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});
+          localStorage.setItem(KEY,JSON.stringify(db));render(page);
+        }else{
+          await ref.set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),email:user.email||''},{merge:true});
+        }
+        cloudReady=true;cloudMessage('Cloud: Synced');
+      }catch(e){console.error('Firestore load error:',e);cloudMessage('Cloud: Sync error');alert('Cloud sync failed: '+(e.message||e.code)+'. Check Firestore Rules and internet connection.');}
+    });
+  }catch(e){console.error('Firebase initialization error:',e);cloudMessage('Cloud: Setup error');if(loginBtn)loginBtn.onclick=()=>alert('Firebase setup error: '+(e.message||e));}
+}
+window.addEventListener('load',initFirebaseCloud);
+</script>
+
+</body></html>
