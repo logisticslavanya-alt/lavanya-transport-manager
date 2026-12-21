@@ -23,7 +23,104 @@ main{padding:25px 30px;width:100%;min-width:0;max-width:1400px;margin:0 auto}.ti
 @media(max-width:850px){.appbar{height:62px;padding:0 12px}.brandmark{font-size:15px}.layout{display:block}nav{position:fixed;top:62px;left:0;height:calc(100vh - 62px);width:275px;transform:translateX(-105%);transition:transform .22s;box-shadow:10px 0 28px #061b3c35}nav.open{transform:translateX(0)}.navshade.show{display:block;position:fixed;inset:62px 0 0;background:#07152b70;z-index:29}main{padding:16px 13px}.title{font-size:25px}.welcome{padding:20px}.welcome h1{font-size:24px}.welcomeicon{font-size:42px}.quickactions{gap:7px}.quickactions button{padding:12px 3px}.card{padding:16px}}
 @media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dashcard{padding:13px;min-height:125px}.dashcard .value{font-size:21px}.dashcard h3{font-size:12px}.quickactions b{font-size:10px}.fields{grid-template-columns:1fr}}
 </style></head><body>
-<header class="appbar"><button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button><div class="brandmark">🚚 <span>Transport Business Manager</span></div><button class="bellbtn" onclick="go('Reports')" aria-label="Alerts">🔔</button></header><div class="layout"><nav id="nav"></nav><main id="main"></main></div><div id="navShade" class="navshade" onclick="toggleMenu(false)"></div>
+<header class="appbar"><button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button><div class="brandmark">🚚 <span>Transport Business Manager</span></div><button id="cloudLoginBtn" class="btn" style="margin-left:auto;background:#fff;color:#174b91;padding:8px 12px" onclick="googleLogin()">Google Login</button><span id="cloudStatus" style="font-size:11px;color:#dceaff;max-width:120px">Cloud: Offline</span><button class="bellbtn" onclick="go('Reports')" aria-label="Alerts">🔔</button></header><div class="layout"><nav id="nav"></nav><main id="main"></main></div><div id="navShade" class="navshade" onclick="toggleMenu(false)"></div>
+
+<!-- Firebase Authentication + Firestore Cloud Sync -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDlnHjbnwa47U7czQj9difbshVqmZV6D5w",
+  authDomain: "lavanya-transport-manager.firebaseapp.com",
+  projectId: "lavanya-transport-manager",
+  storageBucket: "lavanya-transport-manager.firebasestorage.app",
+  messagingSenderId: "502297128786",
+  appId: "1:502297128786:web:683637310e61f9a3c2148b",
+  measurementId: "G-FLM1WGJZ7S"
+};
+firebase.initializeApp(firebaseConfig);
+const cloudAuth = firebase.auth();
+const cloudDB = firebase.firestore();
+let cloudUser = null;
+let cloudReady = false;
+let cloudSaveTimer = null;
+
+function cloudMessage(message) {
+  const el = document.getElementById('cloudStatus');
+  if (el) el.textContent = message;
+}
+function googleLogin() {
+  if (location.protocol === 'file:') {
+    alert('Google Login works only after this app is published on HTTPS (GitHub Pages). Open the website link, not the downloaded file.');
+    return;
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  cloudAuth.signInWithPopup(provider).catch(error => {
+    console.error('Google login error:', error);
+    alert('Google Login failed: ' + (error.message || error.code));
+  });
+}
+function googleLogout() {
+  cloudAuth.signOut().catch(error => alert('Sign out failed: ' + error.message));
+}
+async function saveCloudData() {
+  if (!cloudUser || !cloudReady) return;
+  try {
+    await cloudDB.collection('transportUsers').doc(cloudUser.uid).set({
+      data: db,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      email: cloudUser.email || ''
+    }, {merge: true});
+    cloudMessage('Cloud: Synced');
+  } catch (error) {
+    console.error('Cloud save error:', error);
+    cloudMessage('Cloud: Sync error');
+  }
+}
+function queueCloudSave() {
+  if (!cloudUser || !cloudReady) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(saveCloudData, 700);
+}
+cloudAuth.onAuthStateChanged(async user => {
+  cloudUser = user || null;
+  cloudReady = false;
+  const btn = document.getElementById('cloudLoginBtn');
+  if (!user) {
+    if (btn) { btn.textContent = 'Google Login'; btn.onclick = googleLogin; }
+    cloudMessage('Cloud: Offline');
+    return;
+  }
+  if (btn) { btn.textContent = 'Sign Out'; btn.onclick = googleLogout; }
+  cloudMessage('Cloud: Loading…');
+  try {
+    const ref = cloudDB.collection('transportUsers').doc(user.uid);
+    const snap = await ref.get();
+    if (snap.exists && snap.data() && snap.data().data) {
+      const cloudData = snap.data().data;
+      db = {...empty(), ...cloudData};
+      Object.keys(empty()).forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
+      localStorage.setItem(KEY, JSON.stringify(db));
+      render(page);
+      cloudMessage('Cloud: Synced');
+    } else {
+      await ref.set({
+        data: db,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        email: user.email || ''
+      }, {merge: true});
+      cloudMessage('Cloud: Synced');
+    }
+    cloudReady = true;
+  } catch (error) {
+    console.error('Firestore load error:', error);
+    cloudMessage('Cloud: Sync error');
+    alert('Cloud sync failed: ' + (error.message || error.code) + '. Check Firestore Rules and internet connection.');
+  }
+});
+</script>
+
 <script>
 const KEY='transportBusinessManagerV1';
 const menu=['Dashboard','Vehicle Management','Driver Management','Parties Management','Trip Management','Maintenance','Tyre & Diesel Management','Office Expenses','Reports','Documents','Backup & Restore'];
@@ -32,7 +129,7 @@ const empty=()=>({Vehicles:[],Drivers:[],Parties:[],Trips:[],Maintenance:[],Dies
 let db=empty(),page='Dashboard',selectedTrip=null,tripTabName='Party',selectedVehicle=null,vehicleTabName='Overview';
 try{let old=JSON.parse(localStorage.getItem(KEY)||'{}');db={...empty(),...old};}catch(e){}
 Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));queueCloudSave()}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function cash(v){return '₹'+(Number(v)||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function f(label,name,type='text',req=false){return `<div><label>${label}${req?' *':''}</label><input name="${name}" type="${type}" ${req?'required':''}></div>`}
