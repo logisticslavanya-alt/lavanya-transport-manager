@@ -1,4 +1,3 @@
-```
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transport Business Manager</title>
 <style>
@@ -24,114 +23,18 @@ main{padding:25px 30px;width:100%;min-width:0;max-width:1400px;margin:0 auto}.ti
 @media(max-width:850px){.appbar{height:62px;padding:0 12px}.brandmark{font-size:15px}.layout{display:block}nav{position:fixed;top:62px;left:0;height:calc(100vh - 62px);width:275px;transform:translateX(-105%);transition:transform .22s;box-shadow:10px 0 28px #061b3c35}nav.open{transform:translateX(0)}.navshade.show{display:block;position:fixed;inset:62px 0 0;background:#07152b70;z-index:29}main{padding:16px 13px}.title{font-size:25px}.welcome{padding:20px}.welcome h1{font-size:24px}.welcomeicon{font-size:42px}.quickactions{gap:7px}.quickactions button{padding:12px 3px}.card{padding:16px}}
 @media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dashcard{padding:13px;min-height:125px}.dashcard .value{font-size:21px}.dashcard h3{font-size:12px}.quickactions b{font-size:10px}.fields{grid-template-columns:1fr}}
 </style></head><body>
-<header class="appbar"><button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button><div class="brandmark">🚚 <span>Transport Business Manager</span></div><button id="cloudLoginBtn" class="btn" style="margin-left:auto;background:#fff;color:#174b91;padding:8px 12px" onclick="googleLogin()">Google Login</button><span id="cloudStatus" style="font-size:11px;color:#dceaff;max-width:120px">Cloud: Offline</span><button class="bellbtn" onclick="go('Reports')" aria-label="Alerts">🔔</button></header><div class="layout"><nav id="nav"></nav><main id="main"></main></div><div id="navShade" class="navshade" onclick="toggleMenu(false)"></div>
-
-<!-- Firebase Authentication + Firestore Cloud Sync -->
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDlnHjbnwa47U7czQj9difbshVqmZV6D5w",
-  authDomain: "lavanya-transport-manager.firebaseapp.com",
-  projectId: "lavanya-transport-manager",
-  storageBucket: "lavanya-transport-manager.firebasestorage.app",
-  messagingSenderId: "502297128786",
-  appId: "1:502297128786:web:683637310e61f9a3c2148b",
-  measurementId: "G-FLM1WGJZ7S"
-};
-firebase.initializeApp(firebaseConfig);
-const cloudAuth = firebase.auth();
-const cloudDB = firebase.firestore();
-let cloudUser = null;
-let cloudReady = false;
-let cloudSaveTimer = null;
-
-function cloudMessage(message) {
-  const el = document.getElementById('cloudStatus');
-  if (el) el.textContent = message;
-}
-function googleLogin() {
-  if (location.protocol === 'file:') {
-    alert('Google Login works only after this app is published on HTTPS (GitHub Pages). Open the website link, not the downloaded file.');
-    return;
-  }
-  const provider = new firebase.auth.GoogleAuthProvider();
-  cloudAuth.signInWithPopup(provider).catch(error => {
-    console.error('Google login error:', error);
-    alert('Google Login failed: ' + (error.message || error.code));
-  });
-}
-function googleLogout() {
-  cloudAuth.signOut().catch(error => alert('Sign out failed: ' + error.message));
-}
-async function saveCloudData() {
-  if (!cloudUser || !cloudReady) return;
-  try {
-    await cloudDB.collection('transportUsers').doc(cloudUser.uid).set({
-      data: db,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      email: cloudUser.email || ''
-    }, {merge: true});
-    cloudMessage('Cloud: Synced');
-  } catch (error) {
-    console.error('Cloud save error:', error);
-    cloudMessage('Cloud: Sync error');
-  }
-}
-function queueCloudSave() {
-  if (!cloudUser || !cloudReady) return;
-  cloudMessage('Cloud: Saving…');
-  clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(saveCloudData, 700);
-}
-cloudAuth.onAuthStateChanged(async user => {
-  cloudUser = user || null;
-  cloudReady = false;
-  const btn = document.getElementById('cloudLoginBtn');
-  if (!user) {
-    if (btn) { btn.textContent = 'Google Login'; btn.onclick = googleLogin; }
-    cloudMessage('Cloud: Offline');
-    return;
-  }
-  if (btn) { btn.textContent = 'Sign Out'; btn.onclick = googleLogout; }
-  cloudMessage('Cloud: Loading…');
-  try {
-    const ref = cloudDB.collection('transportUsers').doc(user.uid);
-    const snap = await ref.get();
-    if (snap.exists && snap.data() && snap.data().data) {
-      const cloudData = snap.data().data;
-      db = {...empty(), ...cloudData};
-      Object.keys(empty()).forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
-      localStorage.setItem(KEY, JSON.stringify(db));
-      render(page);
-      cloudMessage('Cloud: Synced');
-    } else {
-      await ref.set({
-        data: db,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        email: user.email || ''
-      }, {merge: true});
-      cloudMessage('Cloud: Synced');
-    }
-    cloudReady = true;
-  } catch (error) {
-    console.error('Firestore load error:', error);
-    cloudMessage('Cloud: Sync error');
-    alert('Cloud sync failed: ' + (error.message || error.code) + '. Check Firestore Rules and internet connection.');
-  }
-});
-</script>
-
+<header class="appbar"><button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button><div class="brandmark">🚚 <span>Transport Business Manager</span></div><button class="bellbtn" onclick="go('Reports')" aria-label="Alerts">🔔</button></header><div class="layout"><nav id="nav"></nav><main id="main"></main></div><div id="navShade" class="navshade" onclick="toggleMenu(false)"></div>
 <script>
 const KEY='transportBusinessManagerV1';
 const menu=['Dashboard','Vehicle Management','Driver Management','Parties Management','Trip Management','Maintenance','Tyre & Diesel Management','Office Expenses','Reports','Documents','Backup & Restore'];
 const ico=['🏠','🚛','👨‍✈️','👥','🛣️','🔧','⛽','🏢','📈','📄','☁️'];
 const empty=()=>({Vehicles:[],Drivers:[],Parties:[],Trips:[],Maintenance:[],Diesel:[],Tyres:[],EMI:[],EMIPlans:[],OfficeExpenses:[],TripPayments:[],customOfficeCategories:[],customTripExpenseTypes:[],customServiceTypes:[],staff:[]});
 let db=empty(),page='Dashboard',selectedTrip=null,tripTabName='Party',selectedVehicle=null,vehicleTabName='Overview';
+let editingTripId=null;
+function truckNoHTML(v){const raw=String(v||'').trim().toUpperCase();const m=raw.match(/^([A-Z]{2})\s*(\d{1,2})\s*([A-Z]{1,3})\s*(\d{1,4})$/);return m?`${esc(m[1])} ${esc(m[2])} ${esc(m[3])} <span style="color:#1769d2;font-weight:800">${esc(m[4].padStart(4,'0'))}</span>`:esc(raw);}
 try{let old=JSON.parse(localStorage.getItem(KEY)||'{}');db={...empty(),...old};}catch(e){}
 Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
-function save(){localStorage.setItem(KEY,JSON.stringify(db));queueCloudSave()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function cash(v){return '₹'+(Number(v)||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function f(label,name,type='text',req=false){return `<div><label>${label}${req?' *':''}</label><input name="${name}" type="${type}" ${req?'required':''}></div>`}
@@ -139,7 +42,7 @@ function sel(label,name,values,req=false){return `<div><label>${label}${req?' *'
 let formCounter=0;
 function form(title,kind,fields,button='Save'){const id='addForm'+(++formCounter);return `<section class="card add-card"><button type="button" class="btn" onclick="toggleAddForm('${id}')">＋ ${title}</button><div id="${id}" hidden><form data-kind="${kind}"><div class="fields">${fields}</div><button class="btn">${button}</button></form></div></section>`}
 function toggleAddForm(id){const el=document.getElementById(id);if(el)el.hidden=!el.hidden}
-function table(rows,cols,kind){if(!rows.length)return '<p class="muted">No records yet.</p>';return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')}<td>${kind==='Trips'?`<button class="btn small" onclick="openTrip('${esc(r.id)}')">Open</button>`:''}${kind==='Vehicles'?`<button class="btn small" onclick="openVehicle('${encodeURIComponent(r.number)}')">View</button><button class="btn secondary small" onclick="editVehicle('${encodeURIComponent(r.number)}')">Edit</button>`:''}${kind==='Drivers'?`<button class="btn secondary small" onclick="editDriver('${encodeURIComponent(r.name)}')">Edit</button>`:''}${kind==='Tyres'?`<button class="btn small" onclick="viewTyre('${esc(r.id)}')">View</button><button class="btn secondary small" onclick="editTyre('${esc(r.id)}')">Update / Edit</button>`:''}${kind==='Diesel'?`<button class="btn small" onclick="viewDiesel('${esc(r.id)}')">View</button>`:''}<button class="btn red small" onclick="removeRow('${kind}',${i})">Delete</button></td></tr>`).join('')}</tbody></table></div>`}
+function table(rows,cols,kind){if(!rows.length)return '<p class="muted">No records yet.</p>';return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(c=>`<td>${kind==='Trips'&&c[0]==='vehicle'?truckNoHTML(r[c[0]]):esc(r[c[0]])}</td>`).join('')}<td>${kind==='Trips'?`<button class="btn small" onclick="openTrip('${esc(r.id)}')">Open</button><button class="btn secondary small" onclick="editTrip('${esc(r.id)}')">Edit</button>`:''}${kind==='Vehicles'?`<button class="btn small" onclick="openVehicle('${encodeURIComponent(r.number)}')">View Details</button>`:''}${kind==='Tyres'?`<button class="btn small" onclick="viewTyre('${esc(r.id)}')">View</button><button class="btn secondary small" onclick="editTyre('${esc(r.id)}')">Update / Edit</button>`:''}${kind==='Diesel'?`<button class="btn small" onclick="viewDiesel('${esc(r.id)}')">View</button>`:''}<button class="btn red small" onclick="removeRow('${kind}',${i})">Delete</button></td></tr>`).join('')}</tbody></table></div>`}
 function viewTyre(id){
  const t=db.Tyres.find(x=>x.id===id);if(!t)return;
  const run=Number(t.removedKM||0)>Number(t.originalFittedKM??t.km??0)?Number(t.removedKM)-Number(t.originalFittedKM??t.km??0):0;
@@ -237,26 +140,12 @@ function vehicleDetailPage(){
  return `<div class="row"><button class="btn secondary" onclick="selectedVehicle=null;render('Vehicle Management')">← Vehicle List</button><h1 class="title">${esc(v.number)}</h1></div><p>${esc(v.type||'')}</p><div class="tabs">${['Overview','Trips','Maintenance','Tyres','Diesel','EMI','Profit & Loss'].map(t=>`<button class="${vehicleTabName===t?'active':''}" onclick="vehicleTabName='${t}';render('Vehicle Management')">${t}</button>`).join('')}</div><section class="card">${body}</section>`;
 }
 function openVehicle(n){selectedVehicle=decodeURIComponent(n);vehicleTabName='Overview';render('Vehicle Management')}
-function editVehicle(encoded){const v=db.Vehicles.find(x=>x.number===decodeURIComponent(encoded));if(!v)return;const host=document.getElementById('main');host.innerHTML=`<h1 class="title">Edit Vehicle</h1><section class="card"><form id="editVehicleForm"><div class="fields"><div><label>Vehicle Number *</label><input name="number" required value="${esc(v.number)}"></div><div><label>Vehicle Type</label><input name="type" value="${esc(v.type||'')}"></div><div><label>Registration Date</label><input name="reg" type="date" value="${esc(v.reg||'')}"></div>${[['insurance','Insurance Expiry'],['fitness','FC Expiry'],['permit','Permit Expiry'],['roadTax','Road Tax Expiry'],['greenTax','Green Tax Expiry'],['puc','PUC Expiry']].map(([k,l])=>`<div><label>${l}</label><input name="${k}" type="date" value="${esc(v[k]||'')}"></div>`).join('')}<div><label>Remarks</label><input name="remarks" value="${esc(v.remarks||'')}"></div></div><button class="btn">Save Changes</button><button type="button" class="btn secondary" onclick="render('Vehicle Management')">Cancel</button></form></section>`;document.getElementById('editVehicleForm').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target).entries()),newNo=x.number.trim().toUpperCase();if(db.Vehicles.some(a=>a!==v&&String(a.number).toUpperCase()===newNo)){alert('This vehicle number already exists.');return}const old=v.number;Object.assign(v,x,{number:newNo});db.Trips.forEach(t=>{if(t.vehicle===old)t.vehicle=newNo});db.Diesel.forEach(t=>{if(t.vehicle===old)t.vehicle=newNo});db.Tyres.forEach(t=>{if(t.vehicle===old)t.vehicle=newNo});db.Maintenance.forEach(t=>{if(t.vehicle===old)t.vehicle=newNo});db.EMI.forEach(t=>{if(t.vehicle===old)t.vehicle=newNo});db.EMIPlans.forEach(t=>{if(t.vehicle===old)t.vehicle=newNo});save();alert('Vehicle updated.');render('Vehicle Management')}}
 
-function driverPage(){const rows=db.Drivers.map(d=>{const advances=db.TripPayments.filter(p=>p.category==='Driver Advance'&&p.driver===d.name);return {...d,advanceTotal:cash(advances.reduce((s,p)=>s+Number(p.amount||0),0)),advanceCount:advances.length}});return `<h1 class="title">Driver Management</h1>${form('Add Driver','Drivers',f('Driver Name','name','text',true)+f('Primary Mobile','mobile','tel',true)+f('Alternate Mobile','alternate','tel')+f('Address','address')+f('Date of Joining','joining','date')+f('Licence Number','licence')+f('Licence Expiry','expiry','date')+sel('Assigned Vehicle','vehicle',db.Vehicles.map(x=>x.number)))}<section class="card"><h2>Driver List & Advance Summary</h2>${table(rows,[['name','Name'],['mobile','Mobile'],['alternate','Alternate'],['licence','Licence'],['expiry','Expiry'],['vehicle','Vehicle'],['advanceTotal','Trip Advances'],['advanceCount','Advance Entries']],'Drivers')}</section>`}
+function driverPage(){return `<h1 class="title">Driver Management</h1>${form('Add Driver','Drivers',f('Driver Name','name','text',true)+f('Primary Mobile','mobile','tel',true)+f('Alternate Mobile','alternate','tel')+f('Address','address')+f('Date of Joining','joining','date')+f('Licence Number','licence')+f('Licence Expiry','expiry','date')+sel('Assigned Vehicle','vehicle',db.Vehicles.map(x=>x.number)))}<section class="card"><h2>Driver List</h2>${table(db.Drivers,[['name','Name'],['mobile','Mobile'],['alternate','Alternate'],['licence','Licence'],['expiry','Expiry'],['vehicle','Vehicle']],'Drivers')}</section>`}
 function partyPage(){
  const rows=db.Parties.map(p=>{const ts=db.Trips.filter(t=>t.party===p.name);const z=ts.reduce((a,t)=>{const q=tripTotals(t);a.freight+=q.freight;a.advance+=q.advances;a.addOn+=q.addOn;a.deductible+=q.deductible;a.balance+=q.balance;return a},{freight:0,advance:0,addOn:0,deductible:0,balance:0});return {type:p.type,name:p.name,mobile:p.mobile||'',trips:ts.length,freight:cash(z.freight),advance:cash(z.advance),addOn:cash(z.addOn),deductible:cash(z.deductible),balance:cash(z.balance),rawBalance:z.balance}});
  const total=rows.reduce((a,r)=>a+(r.rawBalance||0),0);
- return `<h1 class="title">Parties Management</h1>${form('Add Party','Parties',sel('Party Type','type',['Transporter','Customer','Broker'],true)+f('Party Name','name','text',true)+f('Mobile','mobile','tel')+f('Address','address'))}<section class="card"><h2>Party-wise Financial Summary</h2><div class="grid"><div class="moneybox"><h3>Total Parties</h3><div class="value">${rows.length}</div></div><div class="moneybox"><h3>Total Pending Balance</h3><div class="value">${cash(total)}</div></div></div><div class="tablewrap"><table><thead><tr><th>Party</th><th>Type</th><th>Mobile</th><th>Total Trips</th><th>Pending Trips</th><th>Freight</th><th>Advance</th><th>Outstanding</th><th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td>${esc(r.mobile)}</td><td>${r.trips}</td><td>${db.Trips.filter(t=>t.party===r.name&&tripTotals(t).balance>0).length}</td><td>${r.freight}</td><td>${r.advance}</td><td><b>${r.balance}</b></td><td><button class="btn small" onclick="viewParty('${encodeURIComponent(r.name)}')">View</button><button class="btn secondary small" onclick="editParty('${encodeURIComponent(r.name)}')">Edit</button><button class="btn secondary small" onclick="downloadPartyReport('${encodeURIComponent(r.name)}')">Download</button></td></tr>`).join('')}</tbody></table></div><div id="partyDetail"></div></section>`
-}
-
-function editDriver(encoded){
- const d=db.Drivers.find(x=>x.name===decodeURIComponent(encoded));if(!d)return;
- const oldName=d.name,host=document.getElementById('main');
- host.innerHTML=`<h1 class="title">Edit Driver</h1><section class="card"><form id="editDriverForm"><div class="fields"><div><label>Driver Name *</label><input name="name" required value="${esc(d.name)}"></div><div><label>Primary Mobile *</label><input name="mobile" type="tel" required value="${esc(d.mobile||'')}"></div><div><label>Alternate Mobile</label><input name="alternate" type="tel" value="${esc(d.alternate||'')}"></div><div><label>Address</label><input name="address" value="${esc(d.address||'')}"></div><div><label>Date of Joining</label><input name="joining" type="date" value="${esc(d.joining||'')}"></div><div><label>Licence Number</label><input name="licence" value="${esc(d.licence||'')}"></div><div><label>Licence Expiry</label><input name="expiry" type="date" value="${esc(d.expiry||'')}"></div><div><label>Assigned Vehicle</label><select name="vehicle"><option value="">Select Vehicle</option>${db.Vehicles.map(v=>`<option value="${esc(v.number)}" ${v.number===(d.vehicle||'')?'selected':''}>${esc(v.number)}</option>`).join('')}</select></div></div><button class="btn">Save Changes</button><button type="button" class="btn secondary" onclick="render('Driver Management')">Cancel</button></form></section>`;
- document.getElementById('editDriverForm').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target).entries()),name=x.name.trim();if(db.Drivers.some(a=>a!==d&&a.name.toLowerCase()===name.toLowerCase())){alert('This driver name already exists.');return}Object.assign(d,x,{name});db.Trips.forEach(t=>{if(t.driver===oldName)t.driver=name});db.TripPayments.forEach(p=>{if(p.driver===oldName)p.driver=name});save();alert('Driver updated successfully.');render('Driver Management')};
-}
-function editParty(encoded){
- const p=db.Parties.find(x=>x.name===decodeURIComponent(encoded));if(!p)return;
- const oldName=p.name,host=document.getElementById('main');
- host.innerHTML=`<h1 class="title">Edit Party</h1><section class="card"><form id="editPartyForm"><div class="fields"><div><label>Party Type *</label><select name="type" required>${['Transporter','Customer','Broker'].map(v=>`<option ${v===p.type?'selected':''}>${v}</option>`).join('')}</select></div><div><label>Party Name *</label><input name="name" required value="${esc(p.name)}"></div><div><label>Mobile</label><input name="mobile" type="tel" value="${esc(p.mobile||'')}"></div><div><label>Address</label><input name="address" value="${esc(p.address||'')}"></div></div><button class="btn">Save Changes</button><button type="button" class="btn secondary" onclick="render('Parties Management')">Cancel</button></form></section>`;
- document.getElementById('editPartyForm').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target).entries()),name=x.name.trim();if(db.Parties.some(a=>a!==p&&a.name.toLowerCase()===name.toLowerCase())){alert('This party name already exists.');return}Object.assign(p,x,{name});db.Trips.forEach(t=>{if(t.party===oldName){t.party=name;t.partyType=x.type}});save();alert('Party updated successfully.');render('Parties Management')};
+ return `<h1 class="title">Parties Management</h1>${form('Add Party','Parties',sel('Party Type','type',['Transporter','Customer','Broker'],true)+f('Party Name','name','text',true)+f('Mobile','mobile','tel')+f('Address','address'))}<section class="card"><h2>Party-wise Financial Summary</h2><div class="grid"><div class="moneybox"><h3>Total Parties</h3><div class="value">${rows.length}</div></div><div class="moneybox"><h3>Total Pending Balance</h3><div class="value">${cash(total)}</div></div></div><div class="tablewrap"><table><thead><tr><th>Party</th><th>Type</th><th>Mobile</th><th>Total Trips</th><th>Pending Trips</th><th>Freight</th><th>Advance</th><th>Outstanding</th><th>View / Download</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td>${esc(r.mobile)}</td><td>${r.trips}</td><td>${db.Trips.filter(t=>t.party===r.name&&tripTotals(t).balance>0).length}</td><td>${r.freight}</td><td>${r.advance}</td><td><b>${r.balance}</b></td><td><button class="btn small" onclick="viewParty('${encodeURIComponent(r.name)}')">View</button><button class="btn secondary small" onclick="downloadPartyReport('${encodeURIComponent(r.name)}')">Download</button></td></tr>`).join('')}</tbody></table></div><div id="partyDetail"></div></section>`
 }
 function partyTripRows(name){return db.Trips.filter(t=>t.party===name).map(t=>{const z=tripTotals(t);return {tripNo:t.tripNo,vehicle:t.vehicle,date:t.date,route:(t.from||'')+' → '+(t.to||''),status:tripStatus(t),freight:z.freight,advance:z.advances,addOn:z.addOn,deductible:z.deductible,balance:z.balance,pod:t.podStatus||'Pending'}})}
 function viewParty(encoded){const name=decodeURIComponent(encoded),p=db.Parties.find(x=>x.name===name);if(!p)return;const rows=partyTripRows(name),pending=rows.filter(x=>x.balance>0),total=rows.reduce((s,x)=>s+x.balance,0),host=document.getElementById('partyDetail');host.innerHTML=`<section class="card"><h2>${esc(name)} — Party Report</h2><p><b>Party Type:</b> ${esc(p.type||'')}</p><p><b>Mobile:</b> ${esc(p.mobile||'—')}</p><div class="grid"><div class="moneybox"><h3>Total Trips</h3><div class="value">${rows.length}</div></div><div class="moneybox"><h3>Pending Trips</h3><div class="value">${pending.length}</div></div><div class="moneybox"><h3>Total Outstanding Balance</h3><div class="value">${cash(total)}</div></div><div class="moneybox"><h3>POD Pending Trips</h3><div class="value">${rows.filter(x=>x.pod!=='Received').length}</div></div></div><h3>Full Trip Details</h3>${table(rows,[['tripNo','Trip No'],['vehicle','Vehicle'],['date','Date'],['route','From → To'],['status','Trip Status'],['freight','Freight'],['advance','Advance'],['addOn','Add-on'],['deductible','Deductible'],['balance','Pending Balance'],['pod','POD']],'NoDelete')}<button class="btn" onclick="downloadPartyReport('${encodeURIComponent(name)}')">Download Party Full Trip Report (CSV)</button><button class="btn secondary" onclick="downloadPartyPending('${encodeURIComponent(name)}')">Download Pending Balance Report (CSV)</button></section>`;}
@@ -281,8 +170,6 @@ function tripNew(){
  f('Starting KM','km','number')+f('Remarks','remarks')
  );
 }
-function quickAddDriver(btn){const name=prompt('Driver name:');if(!name||!name.trim())return;const clean=name.trim();if(db.Drivers.some(d=>d.name.toLowerCase()===clean.toLowerCase())){alert('Driver already exists. Select the existing driver.');return}const mobile=prompt('Driver mobile number:')||'';const licence=prompt('Licence number (optional):')||'';const expiry=prompt('Licence expiry date YYYY-MM-DD (optional):')||'';const d={id:'DR'+Date.now(),name:clean,mobile,licence,expiry,alternate:'',address:'',joining:'',vehicle:''};db.Drivers.push(d);save();const select=btn.parentElement.querySelector('select');select.insertAdjacentHTML('beforeend',`<option>${esc(clean)}</option>`);select.value=clean;alert('Driver saved in Driver Management and selected for this trip.')}
-function quickAddParty(btn){const name=prompt('Party / Transporter name:');if(!name||!name.trim())return;const clean=name.trim();if(db.Parties.some(p=>p.name.toLowerCase()===clean.toLowerCase())){alert('Party already exists. Select the existing party.');return}const type=prompt('Party type: Transporter, Customer, or Broker','Transporter')||'Transporter';if(!['Transporter','Customer','Broker'].includes(type)){alert('Enter Transporter, Customer, or Broker.');return}const mobile=prompt('Mobile number (optional):')||'';const address=prompt('Address (optional):')||'';db.Parties.push({id:'PA'+Date.now(),type,name:clean,mobile,address});save();const select=btn.parentElement.querySelector('select');select.insertAdjacentHTML('beforeend',`<option value="${esc(clean)}">${esc(clean)} — ${esc(type)}</option>`);select.value=clean;alert('Party saved in Parties Management and selected for this trip.')}
 function tripStatus(t){
  return t.status||'Ongoing';
 }
@@ -299,6 +186,7 @@ function tripPage(){
  <div id="tripArea">${tripListTable()}</div>`;
 }
 function showNewTripForm(){const a=document.getElementById('tripArea');a.innerHTML=tripNew()+`<button class="btn secondary" onclick="tripListTab(document.querySelector('.tabs button'))">Cancel</button>`;wire();}
+function editTrip(id){const t=db.Trips.find(x=>x.id===id);if(!t)return;selectedTrip=null;editingTripId=id;const a=document.getElementById('tripArea');a.innerHTML=tripNew()+`<button class="btn secondary" onclick="editingTripId=null;tripListTab(document.querySelector('.tabs button'))">Cancel</button>`;const frm=a.querySelector('form[data-kind="Trips"]');if(!frm)return;frm.dataset.editId=id;const wrap=frm.parentElement;if(wrap)wrap.hidden=false;frm.querySelector('button[type=submit],button:not([type])').textContent='Update Trip';Object.entries(t).forEach(([k,v])=>{const el=frm.elements.namedItem(k);if(el)el.value=v??''});wire();}
 
 function tripListTable(){
  const rows=db.Trips.map(t=>{const z=tripTotals(t);return {...t,freightView:cash(z.freight),advanceView:cash(z.advances),balanceView:cash(z.balance),statusView:tripStatus(t)}});
@@ -471,7 +359,7 @@ function saveTripAmount(kind){
 function profitTab(t){
  const entries=db.TripPayments.filter(x=>x.tripNo===t.tripNo);
  const total=entries.reduce((s,x)=>s+(Number(x.amount)||0),0);
- const z=tripTotals(t),revenue=z.freight+z.addOn-z.deductible;
+ const z=tripTotals(t),revenue=z.freight+z.add-z.less;
  return `<section class="card"><h2>Trip Profit & Loss</h2><div class="grid"><div class="moneybox"><h3>Revenue</h3><div class="value">${cash(revenue)}</div></div><div class="moneybox"><h3>Expenses</h3><div class="value">${cash(total)}</div></div></div><h2>Trip Profit: ${cash(revenue-total)}</h2><button class="btn" onclick="showTripExpenseForm()">+ Add Trip Expense</button>${table(entries,[['mainCategory','Main Category'],['category','Expense Type'],['description','Description'],['amount','Amount'],['litres','Litres'],['rate','Rate / Litre'],['km','KM']],'TripPayments')}</section><div id="tripExpenseForm"></div>`;
 }
 function showTripExpenseForm(){
@@ -511,7 +399,7 @@ function refreshTripExpenseFields(){
 function saveTripExpenseFromDetail(){
  const main=document.getElementById('teMain').value,category=document.getElementById('teType').value,t=selectedTrip;
  const get=n=>document.querySelector('#teFields [name="'+n+'"]')?.value||'';
- const x={tripNo:t.tripNo,vehicle:t.vehicle,driver:t.driver||'',date:t.date,mainCategory:main,category,description:get('description'),amount:Number(get('amount'))||0,remarks:get('remarks')};
+ const x={tripNo:t.tripNo,vehicle:t.vehicle,date:t.date,mainCategory:main,category,description:get('description'),amount:Number(get('amount'))||0,remarks:get('remarks')};
  if(main==='Fuel Expenses'){
   x.fuelLocation=get('fuelLocation');x.litres=Number(get('litres'))||0;x.rate=Number(get('rate'))||0;x.km=Number(get('km'));x.amount=x.litres*x.rate;
   if(!x.fuelLocation||x.litres<=0||x.rate<=0||get('km')===''){alert('Enter pump/location, litres, rate and KM.');return}
@@ -629,11 +517,10 @@ function partyFinancialReport(){
  });
  return `<section class="card"><h2>Party-wise Advance & Balance Report</h2>${table(rows,[['party','Party Name'],['type','Party Type'],['trips','Trips'],['freight','Freight'],['advance','Advance Received'],['addOn','Add-on Charges'],['deductible','Deductible Charges'],['balance','Pending Balance']],'NoDelete')}</section>`;
 }
-function docsPage(){const today=new Date();today.setHours(0,0,0,0);const cutoff=new Date(today);cutoff.setDate(cutoff.getDate()+30);let rows=[];db.Vehicles.forEach(v=>[['Insurance','insurance'],['Fitness / FC','fitness'],['Permit','permit'],['Road Tax','roadTax'],['Green Tax','greenTax'],['PUC','puc']].forEach(([label,key])=>{if(v[key])rows.push({owner:v.number,type:label,date:v[key],ownerType:'vehicle',ownerKey:v.number,docKey:key})}));db.Drivers.forEach(v=>{if(v.expiry)rows.push({owner:v.name,type:'Driving Licence',date:v.expiry,ownerType:'driver',ownerKey:v.name,docKey:'expiry'})});const statusOf=r=>{const d=new Date(r.date+'T00:00:00');return d<today?'Expired':d<=cutoff?'Expiring Soon':'Valid'};const expired=rows.filter(r=>statusOf(r)==='Expired'),soon=rows.filter(r=>statusOf(r)==='Expiring Soon');const mode=window.docExpiryMode||'Expiring Soon',shown=mode==='Expired'?expired:soon;return `<h1 class="title">Documents & Expiry</h1><section class="card"><div class="tabs"><button class="${mode==='Expired'?'active':''}" onclick="window.docExpiryMode='Expired';render('Documents')">Expired (${expired.length})</button><button class="${mode==='Expiring Soon'?'active':''}" onclick="window.docExpiryMode='Expiring Soon';render('Documents')">Expiring Soon (${soon.length})</button></div><h2>${mode} Documents</h2>${shown.length?`<div class="tablewrap"><table><tr><th>Vehicle / Driver</th><th>Document</th><th>Expiry Date</th><th>Status</th><th>Action</th></tr>${shown.map(r=>`<tr><td>${esc(r.owner)}</td><td>${esc(r.type)}</td><td>${esc(r.date)}</td><td>${statusOf(r)}</td><td><button class="btn small" onclick="renewDocument('${r.ownerType}','${encodeURIComponent(r.ownerKey)}','${r.docKey}')">Renew / Update</button></td></tr>`).join('')}</table></div>`:`<p class="muted">No ${mode.toLowerCase()} documents.</p>`}<p class="muted">Only expired or expiring within the next 30 days are shown. Valid documents are hidden.</p></section>`}
-function renewDocument(ownerType,encodedOwner,key){const owner=decodeURIComponent(encodedOwner),arr=ownerType==='vehicle'?db.Vehicles:db.Drivers,record=arr.find(x=>(ownerType==='vehicle'?x.number:x.name)===owner);if(!record)return;const label=key==='fitness'?'FC':key==='expiry'?'Driving Licence':key==='roadTax'?'Road Tax':key==='greenTax'?'Green Tax':key.toUpperCase();const renewed=prompt(label+' new expiry date (YYYY-MM-DD):',record[key]||'');if(!renewed)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(renewed)||Number.isNaN(new Date(renewed+'T00:00:00').getTime())){alert('Enter date in YYYY-MM-DD format.');return}record[key]=renewed;record[key+'RenewedOn']=new Date().toISOString().slice(0,10);save();alert(label+' expiry date updated.');render('Documents')}
-function backupPage(){return `<h1 class="title">Backup & Restore</h1><section class="card"><h2>Backup</h2><button class="btn" onclick="exportBackup()">Export Backup</button><label>Choose JSON Backup</label><input type="file" id="backupFile" accept=".json,application/json"><button class="btn green" onclick="restoreBackup()">Restore</button><p class="muted">Data is stored locally and synced to Firebase Cloud when Google Login is active. Keep a downloaded JSON backup as an extra safety copy.</p></section>`}
+function docsPage(){let rows=[];db.Vehicles.forEach(v=>[['Insurance',v.insurance],['Fitness',v.fitness],['Permit',v.permit],['Road Tax',v.roadTax],['Green Tax',v.greenTax],['PUC',v.puc]].forEach(([k,d])=>{if(d)rows.push({owner:v.number,type:k,date:d})}));db.Drivers.forEach(v=>{if(v.expiry)rows.push({owner:v.name,type:'Licence',date:v.expiry})});return `<h1 class="title">Documents & Expiry</h1><section class="card"><h2>Expiry List</h2>${rows.length?`<div class="tablewrap"><table><tr><th>Vehicle / Driver</th><th>Document</th><th>Expiry Date</th><th>Status</th></tr>${rows.map(r=>{let d=Math.ceil((new Date(r.date)-new Date())/86400000);return `<tr><td>${esc(r.owner)}</td><td>${r.type}</td><td>${r.date}</td><td>${d<0?'Expired':d<=30?'Due in '+d+' days':'Valid'}</td></tr>`}).join('')}</table></div>`:'No expiry dates entered yet.'}</section>`}
+function backupPage(){return `<h1 class="title">Backup & Restore</h1><section class="card"><h2>Backup</h2><button class="btn" onclick="exportBackup()">Export Backup</button><label>Choose JSON Backup</label><input type="file" id="backupFile" accept=".json,application/json"><button class="btn green" onclick="restoreBackup()">Restore</button><p class="muted">Data is currently stored in this browser on this device. Google Drive sync is not connected.</p></section>`}
 function render(m){page=m;nav();let content;if(m==='Dashboard')content=dashboard();else if(m==='Vehicle Management')content=vehiclePage();else if(m==='Driver Management')content=driverPage();else if(m==='Parties Management')content=partyPage();else if(m==='Trip Management')content=selectedTrip?tripDetail():tripPage();else if(m==='Maintenance')content=maintenancePage();else if(m==='Tyre & Diesel Management')content=tyrePage();else if(m==='Office Expenses')content=officePage();else if(m==='Reports')content=reportsPage();else if(m==='Documents')content=docsPage();else content=backupPage();document.getElementById('main').innerHTML=content;wire();if(m==='Vehicle Management'&&selectedVehicle&&vehicleTabName==='Profit & Loss')updateVehiclePL(selectedVehicle)}
-function wire(){document.querySelectorAll('form[data-kind]').forEach(frm=>{if(frm.dataset.kind==='Trips'){let no=frm.querySelector('[name=tripNo]');if(no)no.value=nextTripNumber()}frm.onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(frm).entries()),k=frm.dataset.kind;if(k==='Category'){let c=(x.category||'').trim();if(c&&!db.customOfficeCategories.includes(c))db.customOfficeCategories.push(c)}else if(k==='ServiceCategory'){let c=(x.serviceType||'').trim();if(c&&!db.customServiceTypes.includes(c))db.customServiceTypes.push(c)}else if(k==='Trips'){x.tripNo=nextTripNumber();x.id='T'+Date.now();let p=db.Parties.find(q=>q.name===x.party);x.partyType=p?p.type:'';x.freight=0;x.advance=0;x.balance=0;x.podStatus='Pending';x.freightEntries=[];x.advances=[];x.charges=[];db.Trips.push(x)}else if(k==='EMIPlan'){x.id='EP'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.months=Math.max(1,Number(x.months)||1);x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;x.paidMonths=[];db.EMIPlans=db.EMIPlans||[];db.EMIPlans.push(x)}else if(k==='EMI'){x.id='E'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;db.EMI.push(x)}else if(k==='Diesel'){x.id='D'+Date.now();x.total=(+x.litres||0)*(+x.rate||0);x.km=Number(x.km)||0;db.Diesel.push(x)}else if(k==='Maintenance'){if(String(x.service||'').toLowerCase().includes('tyre')){if(!String(x.tyrePosition||'').trim()){alert('Enter Tyre Number / Position for Tyre Change.');return}const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.tyrePosition&&t.status==='In Use');if(active){active.history=active.history||[];active.history.push({date:x.date,action:'Removed for replacement (Maintenance)',vehicle:x.vehicle,km:Number(x.km)||0,cost:0,note:x.remarks||''});active.status='Removed';active.removedKM=Number(x.km)||0;active.runKM=Math.max(0,active.removedKM-Number(active.originalFittedKM??active.km??0));active.costPerKM=active.runKM?(Number(active.amount||0)+Number(active.retreadCost||0))/active.runKM:0;}db.Tyres.push({id:'TYM'+Date.now(),vehicle:x.vehicle,position:x.tyrePosition,brand:x.tyreBrand||'',date:x.date,amount:Number(x.amount)||0,km:Number(x.km)||0,originalFittedKM:Number(x.km)||0,removedKM:0,nextKm:Number(x.nextKm)||0,status:'In Use',remarks:x.remarks||'',source:'Maintenance',maintenanceLinked:true,history:[]})}db.Maintenance.push(x)}else if(k==='Tyres'){const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.position&&t.status==='In Use');if(active&&x.status==='In Use'){alert('This tyre position already has an In Use record. Edit/remove the old tyre first.');return}x.id='TY'+Date.now();x.source='Tyre Management';x.amount=Number(x.amount)||0;x.km=Number(x.km)||0;x.removedKM=Number(x.removedKM)||0;db.Tyres.push(x)}else db[k].push(x);save();alert(k==='Trips'?'Trip created successfully.':'Saved successfully.');render(page)};});}
+function wire(){document.querySelectorAll('form[data-kind]').forEach(frm=>{if(frm.dataset.kind==='Trips'&&!frm.dataset.editId){let no=frm.querySelector('[name=tripNo]');if(no)no.value=nextTripNumber()}frm.onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(frm).entries()),k=frm.dataset.kind;if(k==='Category'){let c=(x.category||'').trim();if(c&&!db.customOfficeCategories.includes(c))db.customOfficeCategories.push(c)}else if(k==='ServiceCategory'){let c=(x.serviceType||'').trim();if(c&&!db.customServiceTypes.includes(c))db.customServiceTypes.push(c)}else if(k==='Trips'){const editId=frm.dataset.editId;if(editId){const old=db.Trips.find(t=>t.id===editId);if(!old){alert('Trip not found.');return}const p=db.Parties.find(q=>q.name===x.party);Object.assign(old,x,{id:editId,tripNo:old.tripNo,partyType:p?p.type:(old.partyType||'')});editingTripId=null}else{x.tripNo=nextTripNumber();x.id='T'+Date.now();let p=db.Parties.find(q=>q.name===x.party);x.partyType=p?p.type:'';x.freight=0;x.advance=0;x.balance=0;x.podStatus='Pending';x.freightEntries=[];x.advances=[];x.charges=[];db.Trips.push(x)}}else if(k==='EMIPlan'){x.id='EP'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.months=Math.max(1,Number(x.months)||1);x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;x.paidMonths=[];db.EMIPlans=db.EMIPlans||[];db.EMIPlans.push(x)}else if(k==='EMI'){x.id='E'+Date.now();x.vehicle=selectedVehicle;x.amount=Number(x.amount)||0;x.principal=Number(x.principal)||0;x.interest=Number(x.interest)||0;db.EMI.push(x)}else if(k==='Diesel'){x.id='D'+Date.now();x.total=(+x.litres||0)*(+x.rate||0);x.km=Number(x.km)||0;db.Diesel.push(x)}else if(k==='Maintenance'){if(String(x.service||'').toLowerCase().includes('tyre')){if(!String(x.tyrePosition||'').trim()){alert('Enter Tyre Number / Position for Tyre Change.');return}const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.tyrePosition&&t.status==='In Use');if(active){active.history=active.history||[];active.history.push({date:x.date,action:'Removed for replacement (Maintenance)',vehicle:x.vehicle,km:Number(x.km)||0,cost:0,note:x.remarks||''});active.status='Removed';active.removedKM=Number(x.km)||0;active.runKM=Math.max(0,active.removedKM-Number(active.originalFittedKM??active.km??0));active.costPerKM=active.runKM?(Number(active.amount||0)+Number(active.retreadCost||0))/active.runKM:0;}db.Tyres.push({id:'TYM'+Date.now(),vehicle:x.vehicle,position:x.tyrePosition,brand:x.tyreBrand||'',date:x.date,amount:Number(x.amount)||0,km:Number(x.km)||0,originalFittedKM:Number(x.km)||0,removedKM:0,nextKm:Number(x.nextKm)||0,status:'In Use',remarks:x.remarks||'',source:'Maintenance',maintenanceLinked:true,history:[]})}db.Maintenance.push(x)}else if(k==='Tyres'){const active=db.Tyres.find(t=>t.vehicle===x.vehicle&&t.position===x.position&&t.status==='In Use');if(active&&x.status==='In Use'){alert('This tyre position already has an In Use record. Edit/remove the old tyre first.');return}x.id='TY'+Date.now();x.source='Tyre Management';x.amount=Number(x.amount)||0;x.km=Number(x.km)||0;x.removedKM=Number(x.removedKM)||0;db.Tyres.push(x)}else db[k].push(x);save();alert(k==='Trips'?(frm.dataset.editId?'Trip updated successfully.':'Trip created successfully.'):'Saved successfully.');render(page)};});}
 function exportBackup(){let b=new Blob([JSON.stringify({app:'Transport Business Manager',data:db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Transport_Business_Manager_Backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function restoreBackup(){let file=document.getElementById('backupFile').files[0];if(!file){alert('Choose a JSON backup file.');return}if(!file.name.toLowerCase().endsWith('.json')){alert('Invalid file. Choose a JSON backup.');return}let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result),d=o.data||o;if(!Array.isArray(d.Vehicles)||!Array.isArray(d.Trips))throw Error();if(!confirm('Restore backup? Current data will be replaced.'))return;db={...empty(),...d};Object.keys(empty()).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});save();alert('Backup restored.');render('Dashboard')}catch(e){alert('Invalid backup file. No data changed.')}};r.readAsText(file)}
 render('Dashboard');
